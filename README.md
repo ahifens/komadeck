@@ -8,7 +8,7 @@ Este repositorio reúne el prototipo navegable, el esquema de base de datos de S
 
 | Carpeta | Qué es | Estado |
 | --- | --- | --- |
-| `web/` | Web pública del prototipo, sin gestión interna. Es lo que se publica en Render o Netlify. | Prototipo con datos de ejemplo, `noindex` |
+| `web/` | Web pública del prototipo, sin gestión interna. Es lo que se publica en Netlify. | Prototipo con datos de ejemplo, `noindex` |
 | `prototipo/` | Prototipo completo: web pública, Área de Artista y gestión interna. | Prototipo |
 | `gestion-interna/` | Solo la gestión interna (artistas y planes, comisiones, pagos, ferias, webs, puntos, correos, blog, soporte). | Prototipo |
 | `supabase/migrations/` | Tablas, reglas de acceso (RLS), cuentas, almacenamiento de imágenes y tablas de pagos. | Aplicadas en el proyecto `komadeck-pruebas` |
@@ -25,7 +25,7 @@ Son archivos HTML únicos, sin compilación: se abren directamente en el navegad
 
 ## Despliegue de la web de demostración
 
-`render.yaml` publica la carpeta `web/` como sitio estático, sin compilación. También se puede arrastrar `web/index.html` a Netlify Drop.
+Se publica en Netlify: `netlify.toml` sirve la carpeta `web/` como sitio estático, sin compilación, y marca la web como `noindex` mientras sea una demo. Para publicar otra versión basta con subir los cambios a `main`.
 
 ## Supabase
 
