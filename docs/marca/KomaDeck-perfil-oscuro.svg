@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000"><rect width="1000" height="1000" fill="#140E2E"/><g transform="translate(160 160) scale(1.328)">
+  <defs>
+    <linearGradient id="gk" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF7A59"/>
+      <stop offset="0.45" stop-color="#FF2E93"/>
+      <stop offset="1" stop-color="#C13BC4"/>
+    </linearGradient>
+    <linearGradient id="gc3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFE4D3"/>
+      <stop offset="1" stop-color="#FFC9A6"/>
+    </linearGradient>
+    <linearGradient id="gc2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#C9F6FF"/>
+      <stop offset="1" stop-color="#8FE3F5"/>
+    </linearGradient>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="11" cy="11" r="3.2" fill="#C9C8D6"/>
+    </pattern>
+  </defs>
+
+  <!-- Carta de atrás (naranja) -->
+  <rect x="250" y="146" width="214" height="290" rx="26" transform="rotate(16 357 291)"
+        fill="url(#gc3)" stroke="#FF6B00" stroke-width="12"/>
+  <!-- Carta del medio (cian con borde violeta) -->
+  <rect x="222" y="110" width="214" height="296" rx="26" transform="rotate(8 329 258)"
+        fill="url(#gc2)" stroke="#8E4FD0" stroke-width="12"/>
+  <!-- Carta delantera: bocadillo blanco con punteado -->
+  <g transform="rotate(3 266 210)">
+    <path d="M196 50 H360 a26 26 0 0 1 26 26 V340 a26 26 0 0 1 -26 26 H226 L168 446 L172 366 H196 a26 26 0 0 1 -26 -26 V76 a26 26 0 0 1 26 -26 Z"
+          fill="#FFFFFF" stroke="#FF2E93" stroke-width="12" stroke-linejoin="round"/>
+    <rect x="236" y="170" width="120" height="180" fill="url(#dots)"/>
+  </g>
+
+  <!-- Letra K -->
+  <path d="M70 104 H152 V210 L244 98 H340 L226 234 L344 372 H246 L180 292 L152 324 V372 H70 Z"
+        fill="url(#gk)" stroke="#FFFFFF" stroke-width="12" stroke-linejoin="round"/>
+  <!-- Brillo de la K -->
+  <path d="M88 122 H134 V134 H88 Z M256 116 H308 L298 128 H246 Z" fill="#FFB199" opacity=".85"/>
+
+  <!-- Destellos -->
+  <g stroke-width="14" stroke-linecap="round">
+    <path d="M418 70 L436 24" stroke="#FF6B00"/>
+    <path d="M448 84 L492 50" stroke="#FF2E93"/>
+    <path d="M454 124 L500 116" stroke="#FF6B00"/>
+    <path d="M90 396 L44 408" stroke="#FF6B00"/>
+    <path d="M100 428 L58 462" stroke="#FF2E93"/>
+    <path d="M128 448 L116 494" stroke="#FF6B00"/>
+  </g>
+</g></svg>
