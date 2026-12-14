@@ -8,7 +8,7 @@ Este repositorio reúne el prototipo navegable, el esquema de base de datos de S
 
 | Carpeta | Qué es | Estado |
 | --- | --- | --- |
-| `web/` | Web pública del prototipo, sin gestión interna. Es lo que se publica en Netlify. | Prototipo con datos de ejemplo, `noindex` |
+| `web/` | Web pública que se publica en Netlify. Las **cuentas son reales** (registro, confirmación por email, entrada, recuperación de contraseña y perfil, con Supabase); el resto son datos de ejemplo. | Demostración con cuentas reales, `noindex` |
 | `prototipo/` | Prototipo completo: web pública, Área de Artista y gestión interna. | Prototipo |
 | `gestion-interna/` | Solo la gestión interna (artistas y planes, comisiones, pagos, ferias, webs, puntos, correos, blog, soporte). | Prototipo |
 | `supabase/migrations/` | Tablas, reglas de acceso (RLS), cuentas, almacenamiento de imágenes y tablas de pagos. | Aplicadas en el proyecto `komadeck-pruebas` |
@@ -32,7 +32,7 @@ Se publica en Netlify: `netlify.toml` sirve la carpeta `web/` como sitio estáti
 Las migraciones están en `supabase/migrations/`, en orden. Ya están aplicadas en el proyecto de pruebas.
 
 - **Proyecto nuevo:** se aplican con la CLI de Supabase (`supabase db push`) o pegándolas en el SQL Editor en ese orden.
-- **Pendiente:** un ajuste de seguridad. Hay que mover `is_team` e `is_public_artist` a un esquema privado y separar las reglas de `milestones`. Se aplicará cuando se apruebe.
+- **Pendiente:** separar las reglas de `milestones`. Es una mejora de rendimiento, no de seguridad.
 
 ## Pagos
 
