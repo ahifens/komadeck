@@ -8,7 +8,7 @@ Este repositorio reúne el prototipo navegable, el esquema de base de datos de S
 
 | Carpeta | Qué es | Estado |
 | --- | --- | --- |
-| `web/` | Web pública que se publica en Netlify. Las **cuentas son reales** (registro, confirmación por email, entrada, recuperación de contraseña y perfil, con Supabase); el resto son datos de ejemplo. | Demostración con cuentas reales, `noindex` |
+| `web/` | Web pública que se publica en Netlify. Son reales, con Supabase: las **cuentas** (registro, confirmación por email, entrada, recuperación de contraseña y perfil), el **formulario de contacto** (`contact_messages`) y la **newsletter** (`newsletter_subscribers`). El resto son datos de ejemplo. | Demostración con cuentas reales, `noindex` |
 | `prototipo/` | Prototipo completo: web pública, Área de Artista y gestión interna. | Prototipo |
 | `gestion-interna/` | Solo la gestión interna (artistas y planes, comisiones, pagos, ferias, webs, puntos, correos, blog, soporte). | Prototipo |
 | `supabase/migrations/` | Tablas, reglas de acceso (RLS), cuentas, almacenamiento de imágenes y tablas de pagos. | Aplicadas en el proyecto `komadeck-pruebas` |
