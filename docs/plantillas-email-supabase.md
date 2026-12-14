@@ -27,7 +27,7 @@ Confirma tu cuenta en KomaDeck
     <p style="margin:0 0 8px;font-size:13px;line-height:1.6;color:#6f6c80">Si el botón no funciona, copia este enlace en el navegador:<br><a href="{{ .ConfirmationURL }}" style="color:#d6006e;word-break:break-all">{{ .ConfirmationURL }}</a></p>
     <p style="margin:24px 0 0;font-size:13px;line-height:1.6;color:#6f6c80">Si no has creado una cuenta en KomaDeck, ignora este email.</p>
   </div>
-  <p style="max-width:520px;margin:16px auto 0;font-size:12px;color:#9d9ca3;text-align:center">KomaDeck · <a href="https://komadeck.art" style="color:#9d9ca3">komadeck.art</a> · kdinfo@gmail.com</p>
+  <p style="max-width:520px;margin:16px auto 0;font-size:12px;color:#9d9ca3;text-align:center">KomaDeck · <a href="https://komadeck.art" style="color:#9d9ca3">komadeck.art</a> · hola@komadeck.art</p>
 </div>
 ```
 
@@ -53,7 +53,7 @@ Elige una contraseña nueva para KomaDeck
     <p style="margin:0 0 8px;font-size:13px;line-height:1.6;color:#6f6c80">Si el botón no funciona, copia este enlace en el navegador:<br><a href="{{ .ConfirmationURL }}" style="color:#d6006e;word-break:break-all">{{ .ConfirmationURL }}</a></p>
     <p style="margin:24px 0 0;font-size:13px;line-height:1.6;color:#6f6c80">Si no lo has pedido tú, ignora este email: tu contraseña sigue siendo la misma.</p>
   </div>
-  <p style="max-width:520px;margin:16px auto 0;font-size:12px;color:#9d9ca3;text-align:center">KomaDeck · <a href="https://komadeck.art" style="color:#9d9ca3">komadeck.art</a> · kdinfo@gmail.com</p>
+  <p style="max-width:520px;margin:16px auto 0;font-size:12px;color:#9d9ca3;text-align:center">KomaDeck · <a href="https://komadeck.art" style="color:#9d9ca3">komadeck.art</a> · hola@komadeck.art</p>
 </div>
 ```
 
@@ -76,7 +76,7 @@ Confirma tu nuevo email en KomaDeck
     <h1 style="margin:0 0 12px;font-size:24px;line-height:1.2">Confirma tu nuevo email</h1>
     <p style="margin:0 0 24px;font-size:16px;line-height:1.6;color:#4a4760">Has pedido cambiar el email de tu cuenta de <b>{{ .Email }}</b> a <b>{{ .NewEmail }}</b>. Pulsa el botón para confirmarlo.</p>
     <p style="margin:0 0 28px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#ff2e93;color:#ffffff;text-decoration:none;font-weight:700;font-size:16px;padding:14px 28px;border-radius:999px">Confirmar el cambio</a></p>
-    <p style="margin:24px 0 0;font-size:13px;line-height:1.6;color:#6f6c80">Si no lo has pedido tú, escríbenos a kdinfo@gmail.com.</p>
+    <p style="margin:24px 0 0;font-size:13px;line-height:1.6;color:#6f6c80">Si no lo has pedido tú, escríbenos a soporte@komadeck.art.</p>
   </div>
 </div>
 ```

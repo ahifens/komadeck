@@ -27,7 +27,7 @@ Auditoría de la web de demostración (`web/index.html`). Todavía no se ha camb
 - Una ruta de servidor en Next.js con validación en cliente y servidor, limpieza de datos, campo trampa y límite de envíos.
 - Se guarda en Supabase (Soporte).
 - Dos correos con Resend: un aviso al equipo con `Reply-To` del usuario y una respuesta automática al usuario.
-- Resend no envía desde `@gmail.com`: el remitente tiene que ser un dominio propio verificado. El destino puede ser `kdinfo@gmail.com`.
+- Resend no envía desde `@gmail.com`: el remitente tiene que ser un dominio propio verificado. Direcciones del dominio: `hola@`, `soporte@`, `privacidad@` y `equipo@komadeck.art` (reenvío a un Gmail personal).
 
 ## Datos pendientes de confirmar
 
