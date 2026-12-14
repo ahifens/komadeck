@@ -100,6 +100,7 @@ label{font-weight:600;font-size:14px;display:grid;gap:6px}
 .foot .wrap{display:flex;gap:24px;justify-content:space-between;flex-wrap:wrap;align-items:center;color:#9d9ca3;font-size:14px}
 .foot a{color:#c9c7d6}
 .tlk{position:absolute;right:14px;bottom:10px;display:grid;place-items:center;width:28px;height:28px;border-radius:8px;color:#9d9ca3!important;opacity:.35;transition:opacity .2s}.tlk:hover,.tlk:focus-visible{opacity:1}
+.pyb{display:grid;gap:8px}.pyb h3{margin:0;font-size:18px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pyb p{margin:0}
 .tgw{min-height:100vh;display:grid;place-items:center;padding:24px}.tgc{width:min(420px,100%);display:grid;gap:16px;padding:32px}.tgc h1{margin:4px 0 0;font-size:28px}.tgc .acf{display:grid;gap:14px;padding:0;border:0;background:none;box-shadow:none}.tgb{font-size:14px;color:var(--mu)}
 
 </style>
@@ -684,7 +685,7 @@ function cuenta(){const st2=au;
 <form id="acprof" novalidate style="display:grid;gap:14px;margin-top:18px"><label>Nombre visible<input name="n" required maxlength="60" value="${esc(p.display_name||'')}"></label>${artist?`<label>Sobre ti <span class="cap">(opcional)</span><textarea name="b" rows="3" maxlength="400">${esc(p.bio||'')}</textarea></label>`:''}<div class="acts"><button class="btn k" type="submit"${st2.busy?' disabled':''}>Guardar cambios</button></div></form></div>
 <div class="card acf"><h2>${artist?'Tu espacio de artista':'Tus encargos'}</h2><p class="mu">${artist?(p.verified?'Tu perfil ya está verificado.':'Revisaremos tu perfil para verificar que tu arte es tuyo y está hecho a mano. Te avisaremos por email.')+' La gestión de tu web, tus encargos y tus cobros llegará muy pronto a tu cuenta; mientras tanto puedes ver cómo funcionará en la demostración.':'Muy pronto podrás pedir comisiones y seguir tus encargos desde aquí. Mientras tanto, explora los decks de los artistas.'}</p>
 <div class="acts" style="margin-top:14px">${artist?'<a class="btn o" href="#artista">Ver la demostración del Área de Artista</a>':'<a class="btn o" href="#decks">Explorar Decks</a>'}</div>
-<hr class="achr"><button type="button" class="btn o" data-act="aclogout">Cerrar sesión</button><p class="cap" style="margin-top:14px">¿Quieres borrar tu cuenta o tus datos? Escríbenos a <a href="mailto:privacidad@komadeck.art">privacidad@komadeck.art</a> desde el email de tu cuenta.</p></div></div></div></section>`}
+${artist?'<hr class="achr">'+payBox():''}<hr class="achr"><button type="button" class="btn o" data-act="aclogout">Cerrar sesión</button><p class="cap" style="margin-top:14px">¿Quieres borrar tu cuenta o tus datos? Escríbenos a <a href="mailto:privacidad@komadeck.art">privacidad@komadeck.art</a> desde el email de tu cuenta.</p></div></div></div></section>`}
  const T2=st2.tab;
  const tabs=`<div class="tb" role="tablist" aria-label="Acceso"><button class="pill" role="tab" data-act="actab" data-v="in" aria-selected="${T2==='in'}" aria-pressed="${T2==='in'}">Entrar</button><button class="pill" role="tab" data-act="actab" data-v="up" aria-selected="${T2==='up'}" aria-pressed="${T2==='up'}">Crear cuenta</button></div>`;
  let body='';
@@ -717,6 +718,20 @@ async function acSubmit(f){const g=k=>String((f.elements[k]&&f.elements[k].value
  else if(f.id==='acprof'){const n=g('n');if(!n)return acFail(f,'n','Escribe tu nombre visible.');const upd={display_name:n};if(f.elements.b)upd.bio=g('b')||null;
   await run(async()=>{const {error}=await sb.from('profiles').update(upd).eq('id',au.user.id);if(error)throw error;await loadProf();au.msg='Cambios guardados.'})}}
 
+/* ===== Cobros del artista (Stripe Connect) ===== */
+const PAY={st:null,test:false,busy:false,err:null,loading:false};
+async function payCall(action){const {data:{session}}=await sb.auth.getSession();if(!session)throw new Error('Tu sesión ha caducado. Vuelve a entrar.');
+ const r=await fetch(SB_URL+'/functions/v1/pagos',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token,apikey:SB_KEY},body:JSON.stringify({action})});
+ const b=await r.json().catch(()=>({}));if(!r.ok)throw new Error((b.error&&b.error.message)||'No se ha podido conectar con los pagos.');return b}
+async function payStatus(){if(PAY.loading)return;PAY.loading=true;PAY.err=null;try{const b=await payCall('status');PAY.st=b.state;PAY.test=!!b.test}catch(e){PAY.st='error';PAY.err=e.message}finally{PAY.loading=false;if(location.hash==='#cuenta')go(true)}}
+async function payOnboard(){PAY.busy=true;PAY.err=null;go(true);try{const b=await payCall('onboard');location.href=b.url}catch(e){PAY.err=e.message;PAY.busy=false;go(true)}}
+function payBox(){if(!PAY.st){payStatus();return '<div class="pyb"><h3>Cobros</h3><p class="mu" role="status">Comprobando tu cuenta de cobro…</p></div>'}
+ const T={sin_cuenta:['or','Sin activar','Activa los cobros para recibir el dinero de tus encargos. Te llevamos a Stripe, nuestro proveedor de pagos, para que pongas tus datos y tu cuenta bancaria; KomaDeck no los ve ni los guarda.','Activar cobros'],
+  incompleta:['or','A medias','Te falta completar algunos datos en Stripe para poder cobrar.','Continuar el alta'],
+  en_revision:['cy','En revisión','Stripe está revisando tus datos. Te avisarán por email si necesitan algo más.','Revisar mis datos'],
+  activa:['ok','Activos','Ya puedes recibir pagos. Cuando un cliente apruebe una entrega, el dinero del hito llega a tu cuenta.',''],
+  error:['or','No disponible',PAY.err||'Los pagos todavía no están configurados.','']}[PAY.st]||['or','—','',''];
+ return `<div class="pyb"><h3>Cobros ${PAY.test?'<span class="bd cy">Modo de pruebas</span>':''}</h3><p><span class="bd ${T[0]}">${T[1]}</span></p><p class="mu">${esc(T[2])}</p>${PAY.test&&PAY.st!=='activa'&&T[3]?'<p class="cap">Modo de pruebas: no se mueve dinero real. En Stripe puedes usar datos de ejemplo.</p>':''}${PAY.err&&PAY.st!=='error'?`<p class="err" role="alert">${esc(PAY.err)}</p>`:''}${T[3]?`<div class="acts"><button type="button" class="btn k" data-act="payon"${PAY.busy?' disabled':''}>${PAY.busy?'Abriendo Stripe…':T[3]}</button></div>`:''}</div>`}
 /* ===== Acceso del equipo (cuentas reales con rol «team») ===== */
 const RT={msgs:null,subs:null,load:{},err:{},nl:{t:'',s:'',u:'https://komadeck.art/#blog',busy:false,ok:null,err:null,sure:false}};
 const isTeam=()=>!!(au.user&&au.prof&&au.prof.role==='team');
@@ -988,6 +1003,7 @@ function underline(){document.querySelectorAll('.h2 .gt, .hero h1 .gt, .prof h1 
  sv.innerHTML='<path pathLength="1" d="M3 8 C 40 3, 70 11, 110 6 S 180 3, 236 8 M 60 10 C 110 7, 160 9, 205 10"/>';g.appendChild(sv)})}
 /* ===== Router y eventos ===== */
 function go(keep){const h=location.hash.slice(1)||'inicio',y=scrollY;const app=$('#app');
+ if(h==='cobros-listo'||h==='cobros-reintentar'){PAY.st=null;au.msg=h==='cobros-listo'?'Has vuelto de Stripe. Comprobamos el estado de tus cobros.':'El enlace de Stripe ha caducado. Pulsa de nuevo el botón para continuar.';location.replace('#cuenta');return}
  if(h==='equipo'||h.startsWith('admin')){if(!isTeam())app.innerHTML=teamGate();else if(h==='equipo'){location.replace('#admin');return}else app.innerHTML=admin(h)}
  else if(h.startsWith('artista'))app.innerHTML=artista(h);
  else if(h.startsWith('web-'))app.innerHTML=`<div class="live">${webPage(h.slice(4))}</div>`;
@@ -1079,7 +1095,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  case'bdel2':{const k=BLOG.findIndex(x=>x.id===id);if(k>=0)BLOG.splice(k,1);st.bdel=null;toast('Entrada borrada');break}
  case'nldel':{const r=NL.splice(i,1)[0];if(r)toast(`${r.e} dado de baja`);break}
  case'actab':au.tab=v;au.sent=null;au.err=null;au.msg=null;break;
- case'aclogout':{sb&&sb.auth.signOut().then(()=>{au.tab='in';au.msg='Has cerrado sesión.';au.prof=null;go(true)});return}
+ case'aclogout':{PAY.st=null;sb&&sb.auth.signOut().then(()=>{au.tab='in';au.msg='Has cerrado sesión.';au.prof=null;go(true)});return}
  case'acresend':{if(sb&&au.sent)sb.auth.resend({type:'signup',email:au.sent.e,options:{emailRedirectTo:authBack()}}).then(({error})=>toast(error?AUERR(error):'Te hemos enviado otro email'));return}
  case'pwshow':{const inp=b.parentElement.querySelector('input'),show=inp.type==='password';inp.type=show?'text':'password';b.setAttribute('aria-pressed',String(show));b.setAttribute('aria-label',show?'Ocultar contraseña':'Mostrar contraseña');return}
  case'tk':st.tk=id;break;
@@ -1097,6 +1113,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  case'rtre':RT[v]=null;go(true);return;
  case'nlsure':{const f=$('#nlsend');if(f){RT.nl.t=f.elements.t.value;RT.nl.s=f.elements.s.value;RT.nl.u=f.elements.u.value}RT.nl.sure=true;RT.nl.ok=null;RT.nl.err=null;go(true);return}
  case'nlno':RT.nl.sure=false;go(true);return;
+ case'payon':if(!PAY.busy)payOnboard();return;
  case'scr':b.closest('.site')?.querySelector(`[data-s="${v}"]`)?.scrollIntoView({behavior:'smooth'});return;
  case'theme':cur().th=v;break;case'layout':cur().ly=v;break;case'wdel':cur().w.splice(i,1);break;
  case'pub':{const s=cur();s.pub=!s.pub;toast(s.pub?'¡Web publicada!':'Web pasada a borrador');break}
