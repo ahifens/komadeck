@@ -42,7 +42,7 @@ const esc = (s: unknown) =>
 function layout(title: string, body: string, foot = "") {
   return `<div style="background:#f8f9fa;padding:32px 16px;font-family:Arial,Helvetica,sans-serif;color:#140e2e">
 <div style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:20px;padding:32px;border:1px solid #efeffa">
-<p style="margin:0 0 24px;font-size:22px;font-weight:700">Koma<span style="color:#ff2e93">Deck</span></p>
+<p style="margin:0 0 24px"><img src="https://komadeck.art/img/logo-email.png" width="144" height="40" alt="KomaDeck" style="display:block;border:0;width:144px;height:40px"></p>
 <h1 style="margin:0 0 12px;font-size:24px;line-height:1.2">${title}</h1>
 ${body}
 </div>

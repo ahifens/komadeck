@@ -20,7 +20,7 @@ Confirma tu cuenta en KomaDeck
 ```html
 <div style="background:#f8f9fa;padding:32px 16px;font-family:Arial,Helvetica,sans-serif;color:#140e2e">
   <div style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:20px;padding:32px;border:1px solid #efeffa">
-    <p style="margin:0 0 24px;font-size:22px;font-weight:700">Koma<span style="color:#ff2e93">Deck</span></p>
+    <p style="margin:0 0 24px"><img src="https://komadeck.art/img/logo-email.png" width="144" height="40" alt="KomaDeck" style="display:block;border:0;width:144px;height:40px"></p>
     <h1 style="margin:0 0 12px;font-size:24px;line-height:1.2">Confirma tu email</h1>
     <p style="margin:0 0 24px;font-size:16px;line-height:1.6;color:#4a4760">Gracias por crear tu cuenta. Pulsa el botón para confirmar que este email es tuyo y empezar a usar la app.</p>
     <p style="margin:0 0 28px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#ff2e93;color:#ffffff;text-decoration:none;font-weight:700;font-size:16px;padding:14px 28px;border-radius:999px">Confirmar mi cuenta</a></p>
@@ -46,7 +46,7 @@ Elige una contraseña nueva para KomaDeck
 ```html
 <div style="background:#f8f9fa;padding:32px 16px;font-family:Arial,Helvetica,sans-serif;color:#140e2e">
   <div style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:20px;padding:32px;border:1px solid #efeffa">
-    <p style="margin:0 0 24px;font-size:22px;font-weight:700">Koma<span style="color:#ff2e93">Deck</span></p>
+    <p style="margin:0 0 24px"><img src="https://komadeck.art/img/logo-email.png" width="144" height="40" alt="KomaDeck" style="display:block;border:0;width:144px;height:40px"></p>
     <h1 style="margin:0 0 12px;font-size:24px;line-height:1.2">¿Has olvidado tu contraseña?</h1>
     <p style="margin:0 0 24px;font-size:16px;line-height:1.6;color:#4a4760">Pulsa el botón para elegir una contraseña nueva. El enlace caduca pronto y solo sirve una vez.</p>
     <p style="margin:0 0 28px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#ff2e93;color:#ffffff;text-decoration:none;font-weight:700;font-size:16px;padding:14px 28px;border-radius:999px">Elegir contraseña nueva</a></p>
@@ -72,7 +72,7 @@ Confirma tu nuevo email en KomaDeck
 ```html
 <div style="background:#f8f9fa;padding:32px 16px;font-family:Arial,Helvetica,sans-serif;color:#140e2e">
   <div style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:20px;padding:32px;border:1px solid #efeffa">
-    <p style="margin:0 0 24px;font-size:22px;font-weight:700">Koma<span style="color:#ff2e93">Deck</span></p>
+    <p style="margin:0 0 24px"><img src="https://komadeck.art/img/logo-email.png" width="144" height="40" alt="KomaDeck" style="display:block;border:0;width:144px;height:40px"></p>
     <h1 style="margin:0 0 12px;font-size:24px;line-height:1.2">Confirma tu nuevo email</h1>
     <p style="margin:0 0 24px;font-size:16px;line-height:1.6;color:#4a4760">Has pedido cambiar el email de tu cuenta de <b>{{ .Email }}</b> a <b>{{ .NewEmail }}</b>. Pulsa el botón para confirmarlo.</p>
     <p style="margin:0 0 28px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#ff2e93;color:#ffffff;text-decoration:none;font-weight:700;font-size:16px;padding:14px 28px;border-radius:999px">Confirmar el cambio</a></p>
