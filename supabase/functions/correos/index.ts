@@ -7,7 +7,10 @@
 // - GET  ?a=confirmar&t=<token>   → confirma la suscripción y vuelve a la web.
 // - GET  ?a=baja&t=<token>        → da de baja y vuelve a la web.
 // - POST {type:"enviar", ...}     → envía una entrada del blog a los suscriptores confirmados.
-//                                   Solo cuentas de equipo (token de sesión en Authorization).
+// - POST {type:"enviar_post", id} → envía a la newsletter una entrada publicada del blog (una sola vez).
+// - POST {type:"soporte", id}     → aviso al equipo de una consulta nueva (disparador de support_tickets).
+// - POST {type:"responder", id, reply, status} → el equipo responde una consulta y el autor la recibe por email.
+//   «enviar», «enviar_post» y «responder» solo para cuentas de equipo (token de sesión en Authorization).
 //
 // Los avisos de contacto y suscripción solo se envían una vez por fila (notified_at /
 // confirm_sent_at), así que llamar a la función con un id no permite reenviar nada.
@@ -85,6 +88,107 @@ async function sendBatch(list: Mail[]) {
 
 async function log(to: string, subject: string, status: "enviado" | "error", id?: string, by?: string) {
   await db.from("email_log").insert({ to_email: to, subject, kind: by ? "manual" : "auto", status, provider_id: id ?? null, sent_by: by ?? null });
+}
+
+
+async function teamUser(req: Request) {
+  const jwt = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
+  if (!jwt) return null;
+  const { data: u } = await db.auth.getUser(jwt);
+  if (!u?.user) return null;
+  const { data: p } = await db.from("profiles").select("role").eq("id", u.user.id).maybeSingle();
+  return p?.role === "team" ? u.user : null;
+}
+
+async function emailOf(id: string) {
+  const { data } = await db.auth.admin.getUserById(id);
+  return data?.user?.email ?? null;
+}
+
+const CATS: Record<string, string> = { cuenta: "Mi cuenta", cobros: "Cobros y pagos", encargo: "Un encargo", web: "Mi web", otro: "Otro tema" };
+
+/* ---------- Soporte: aviso al equipo ---------- */
+async function soporte(id: string) {
+  const { data: t } = await db.from("support_tickets")
+    .update({ notified_at: new Date().toISOString() })
+    .eq("id", id).is("notified_at", null).select().maybeSingle();
+  if (!t) return json({ ok: true, skipped: true });
+  const { data: p } = await db.from("profiles").select("display_name, username, role").eq("id", t.author).maybeSingle();
+  const mail = await emailOf(t.author);
+  const who = `${p?.display_name ?? "Usuario"} (@${p?.username ?? "?"})`;
+  const subject = `Consulta T-${t.number}: ${t.subject}`.slice(0, 140);
+  try {
+    const pid = await send({
+      to: TEAM_TO,
+      reply_to: mail ?? undefined,
+      subject,
+      html: layout(`Nueva consulta T-${t.number}`,
+        `<table style="width:100%;border-collapse:collapse;font-size:15px;line-height:1.5;margin:0 0 20px">
+<tr><td style="padding:6px 0;color:#6f6c80;width:90px">De</td><td style="padding:6px 0"><b>${esc(who)}</b>${p?.role === "artist" ? " · artista" : ""}</td></tr>
+<tr><td style="padding:6px 0;color:#6f6c80">Email</td><td style="padding:6px 0">${esc(mail ?? "—")}</td></tr>
+<tr><td style="padding:6px 0;color:#6f6c80">Tema</td><td style="padding:6px 0">${esc(CATS[t.category] ?? t.category)}</td></tr>
+<tr><td style="padding:6px 0;color:#6f6c80">Asunto</td><td style="padding:6px 0">${esc(t.subject)}</td></tr>
+</table>
+<div style="background:#f8f9fa;border-radius:12px;padding:16px;font-size:15px;line-height:1.6;white-space:pre-wrap">${esc(t.message)}</div>
+${SMALL("<br>Respóndela desde la gestión interna → Soporte, así queda guardada en su cuenta.")}`),
+      text: `Nueva consulta T-${t.number}\n\nDe: ${who}\nEmail: ${mail ?? "—"}\nTema: ${CATS[t.category] ?? t.category}\nAsunto: ${t.subject}\n\n${t.message}\n\nRespóndela desde la gestión interna → Soporte.`,
+    });
+    await log(TEAM_TO, subject, "enviado", pid);
+    return json({ ok: true });
+  } catch (e) {
+    await log(TEAM_TO, subject, "error");
+    await db.from("support_tickets").update({ notified_at: null }).eq("id", id);
+    return json({ ok: false, error: (e as Error).message }, 502);
+  }
+}
+
+/* ---------- Soporte: respuesta del equipo ---------- */
+async function responder(req: Request, b: Record<string, unknown>) {
+  const me = await teamUser(req);
+  if (!me) return json({ ok: false, error: "Solo el equipo puede responder consultas." }, 403);
+  const id = String(b.id ?? "");
+  const reply = String(b.reply ?? "").trim().slice(0, 4000);
+  const status = ["abierto", "en curso", "resuelto"].includes(String(b.status)) ? String(b.status) : "resuelto";
+  if (!UUID.test(id) || reply.length < 2) return json({ ok: false, error: "Escribe la respuesta." }, 400);
+  const { data: t } = await db.from("support_tickets").select("id, number, author, subject").eq("id", id).maybeSingle();
+  if (!t) return json({ ok: false, error: "Consulta no encontrada." }, 404);
+  const to = await emailOf(t.author);
+  if (!to) return json({ ok: false, error: "La cuenta no tiene email." }, 400);
+  const subject = `Re: ${t.subject} [T-${t.number}]`.slice(0, 160);
+  try {
+    const pid = await send({
+      to,
+      reply_to: "soporte@komadeck.art",
+      subject,
+      html: layout(`Respuesta a tu consulta T-${t.number}`,
+        reply.split(/\n{2,}/).map((x) => P(esc(x).replace(/\n/g, "<br>"))).join("") +
+        BTN(`${SITE}/#cuenta`, "Ver mis consultas") +
+        SMALL("Si necesitas algo más, responde a este correo o escríbenos desde tu cuenta.")),
+      text: `Respuesta a tu consulta T-${t.number} «${t.subject}»\n\n${reply}\n\nVer mis consultas: ${SITE}/#cuenta\n\nEl equipo de KomaDeck`,
+    });
+    await db.from("support_tickets").update({ reply, status, replied_at: new Date().toISOString(), replied_by: me.id }).eq("id", id);
+    await log(to, subject, "enviado", pid, me.id);
+    return json({ ok: true });
+  } catch (e) {
+    await log(to, subject, "error", undefined, me.id);
+    return json({ ok: false, error: (e as Error).message }, 502);
+  }
+}
+
+/* ---------- Newsletter: entrada publicada del blog ---------- */
+async function enviarPost(req: Request, b: Record<string, unknown>) {
+  const me = await teamUser(req);
+  if (!me) return json({ ok: false, error: "Solo el equipo puede enviar la newsletter." }, 403);
+  const id = String(b.id ?? "");
+  if (!UUID.test(id)) return json({ ok: false, error: "Entrada no válida." }, 400);
+  const { data: post } = await db.from("blog_posts")
+    .update({ newsletter_sent_at: new Date().toISOString() })
+    .eq("id", id).eq("published", true).is("newsletter_sent_at", null).select().maybeSingle();
+  if (!post) return json({ ok: false, error: "La entrada no está publicada o ya se envió." }, 409);
+  const fake = new Request(req.url, { method: "POST", headers: req.headers });
+  const r = await enviar(fake, { title: post.title, summary: post.excerpt || post.body.split(/\n{2,}/)[0], url: `${SITE}/#blog-${post.slug}` });
+  if (r.status !== 200) await db.from("blog_posts").update({ newsletter_sent_at: null }).eq("id", id);
+  return r;
 }
 
 /* ---------- Contacto ---------- */
@@ -243,6 +347,9 @@ Deno.serve(async (req) => {
     if (b.type === "contacto" && UUID.test(id)) return await contacto(id);
     if (b.type === "suscripcion" && UUID.test(id)) return await suscripcion(id);
     if (b.type === "enviar") return await enviar(req, b);
+    if (b.type === "enviar_post") return await enviarPost(req, b);
+    if (b.type === "soporte" && UUID.test(id)) return await soporte(id);
+    if (b.type === "responder") return await responder(req, b);
     return json({ ok: false, error: "Petición no válida" }, 400);
   } catch (e) {
     console.error(e);
