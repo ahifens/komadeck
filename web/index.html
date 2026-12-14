@@ -99,6 +99,9 @@ label{font-weight:600;font-size:14px;display:grid;gap:6px}
 .foot{padding:48px 0 32px;position:relative}.foot::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(110deg,#ff2e93,#ff6b00,#ff2e93,#00e5ff,#ff2e93)}
 .foot .wrap{display:flex;gap:24px;justify-content:space-between;flex-wrap:wrap;align-items:center;color:#9d9ca3;font-size:14px}
 .foot a{color:#c9c7d6}
+.tlk{position:absolute;right:14px;bottom:10px;display:grid;place-items:center;width:28px;height:28px;border-radius:8px;color:#9d9ca3!important;opacity:.35;transition:opacity .2s}.tlk:hover,.tlk:focus-visible{opacity:1}
+.tgw{min-height:100vh;display:grid;place-items:center;padding:24px}.tgc{width:min(420px,100%);display:grid;gap:16px;padding:32px}.tgc h1{margin:4px 0 0;font-size:28px}.tgc .acf{display:grid;gap:14px;padding:0;border:0;background:none;box-shadow:none}.tgb{font-size:14px;color:var(--mu)}
+
 </style>
 <style>
 .tb{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:32px 0 24px}
@@ -407,7 +410,7 @@ const card=(a,i)=>`<a class="deck card" style="--d:${i}" href="#deck-${a.id}"><s
 
 function nav(h){const L=[['decks','Explorar Decks'],['precios','Precios y FAQ'],['blog','Blog'],['artista','Área de Artista']];
  return `<header class="nav deep"><div class="wrap"><a class="logo" href="#inicio" aria-label="KomaDeck, inicio"><img src="${LG.neg}" alt="" width="144" height="40"></a><button type="button" class="ctbtn ctm" data-act="toct">${ic('mail',16)} Contacto</button><nav aria-label="Principal">${L.map(([k,t])=>`<a href="#${k}"${h===k||(k==='decks'&&h.startsWith('deck-'))||(k==='blog'&&h.startsWith('blog-'))?' aria-current="page"':''}>${t}</a>`).join('')}${acctNav()}<button type="button" class="ctbtn" data-act="toct">${ic('mail',16)} Contacto</button></nav></div></header>`}
-const foot=()=>`<footer class="foot deep"><div class="wrap"><a class="logo" href="#inicio"><img src="${LG.neg}" alt="KomaDeck" width="144" height="40"></a><span>¡Donde el arte se protege y los proyectos cobran vida!</span><span><a href="#precios">Precios</a> · <a href="#blog">Blog</a> · <a href="#artista">Área de Artista</a> · <button type="button" class="lnk" data-act="toct">Contacto</button></span></div></footer>`;
+const foot=()=>`<footer class="foot deep"><div class="wrap"><a class="logo" href="#inicio"><img src="${LG.neg}" alt="KomaDeck" width="144" height="40"></a><span>¡Donde el arte se protege y los proyectos cobran vida!</span><span><a href="#precios">Precios</a> · <a href="#blog">Blog</a> · <a href="#artista">Área de Artista</a> · <button type="button" class="lnk" data-act="toct">Contacto</button></span></div><a class="tlk" href="#equipo" aria-label="Acceso del equipo" title="Acceso del equipo">${ic('lock',14)}</a></footer>`;
 
 const SPK='<svg class="spk" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.6 6.6 5.4 11.4 12 12-6.6.6-11.4 5.4-12 12-.6-6.6-5.4-11.4-12-12C6.6 11.4 11.4 6.6 12 0z" fill="currentColor"/></svg>';
 const spk=(x,y,c,d,z=22)=>SPK.replace('class="spk"',`class="spk" style="left:${x}%;top:${y}%;color:${c};animation-delay:${d}s;width:${z}px;height:${z}px"`);
@@ -656,7 +659,7 @@ const AUERR=e=>{const m=(e&&(e.message||e.error_description||e.msg))||'';const c
  if(/failed to fetch|network/i.test(m))return 'No hemos podido conectar. Revisa tu conexión e inténtalo de nuevo.';
  return 'Algo ha fallado: '+(m||'inténtalo de nuevo.')};
 const authBack=()=>location.origin+location.pathname;
-async function loadProf(){if(!sb||!au.user){au.prof=null;return}const {data}=await sb.from('profiles').select('username,display_name,role,bio,verified,founder,created_at').eq('id',au.user.id).maybeSingle();au.prof=data||null}
+async function loadProf(){if(!sb||!au.user){au.prof=null;au.pchk=false;return}const {data}=await sb.from('profiles').select('username,display_name,role,bio,verified,founder,created_at').eq('id',au.user.id).maybeSingle();au.prof=data||null;au.pchk=true}
 if(sb){
  const hash0=location.hash;
  if(/error_description=/.test(hash0)){const p=new URLSearchParams(hash0.slice(1));au.err=/expired|invalid/i.test(p.get('error_code')||p.get('error_description')||'')?'El enlace ha caducado o ya se usó. Pide uno nuevo.':'No se pudo completar: '+(p.get('error_description')||'').replace(/\+/g,' ');au.tab='in';history.replaceState(null,'',location.pathname+'#cuenta')}
@@ -664,7 +667,7 @@ if(sb){
   if(ev==='PASSWORD_RECOVERY'){au.recovery=true;history.replaceState(null,'',location.pathname+'#cuenta')}
   setTimeout(async()=>{await loadProf();
    if(ev==='SIGNED_IN'&&/access_token=/.test(hash0)&&!au.recovery){au.msg='¡Email confirmado! Ya tienes tu cuenta lista.';history.replaceState(null,'',location.pathname+'#cuenta')}
-   const h=location.hash.slice(1);if(h==='cuenta'||!h||h==='inicio'||ev==='SIGNED_OUT')go(true);else{const n=document.querySelector('header.nav');if(n)n.outerHTML=nav(h)}},0)});
+   const h=location.hash.slice(1);if(h==='cuenta'||h==='equipo'||h.startsWith('admin')||!h||h==='inicio'||ev==='SIGNED_OUT')go(true);else{const n=document.querySelector('header.nav');if(n)n.outerHTML=nav(h)}},0)});
 }
 function acctNav(){return au.user?`<a href="#cuenta" class="acct"${location.hash==='#cuenta'?' aria-current="page"':''}>${ic('users',16)} Mi cuenta</a>`:`<a href="#cuenta" class="acct"${location.hash==='#cuenta'?' aria-current="page"':''}>${ic('users',16)} Entrar</a>`}
 const pwField=(n,lab,ac)=>`<label>${lab}<span class="pw"><input name="${n}" type="password" required minlength="8" autocomplete="${ac}"><button type="button" class="pwt" data-act="pwshow" aria-label="Mostrar contraseña" aria-pressed="false">${ic('eye',18)}</button></span></label>`;
@@ -714,8 +717,59 @@ async function acSubmit(f){const g=k=>String((f.elements[k]&&f.elements[k].value
  else if(f.id==='acprof'){const n=g('n');if(!n)return acFail(f,'n','Escribe tu nombre visible.');const upd={display_name:n};if(f.elements.b)upd.bio=g('b')||null;
   await run(async()=>{const {error}=await sb.from('profiles').update(upd).eq('id',au.user.id);if(error)throw error;await loadProf();au.msg='Cambios guardados.'})}}
 
+/* ===== Acceso del equipo (cuentas reales con rol «team») ===== */
+const RT={msgs:null,subs:null,load:{},err:{},nl:{t:'',s:'',u:'https://komadeck.art/#blog',busy:false,ok:null,err:null,sure:false}};
+const isTeam=()=>!!(au.user&&au.prof&&au.prof.role==='team');
+function teamGate(){const wrap=x=>`<div class="tgw deep"><div class="tgc card"><a class="logo" href="#inicio" aria-label="KomaDeck, volver a la web"><img src="${LG.neg}" alt="KomaDeck" width="144" height="40"></a>${x}<a class="tgb" href="#inicio">← Volver a la web</a></div></div>`;
+ if(!sb)return wrap(`<h1>Gestión interna</h1><p class="err" role="alert">No se ha podido cargar el sistema de cuentas. Recarga la página.</p>`);
+ if(!au.ready||(au.user&&!au.prof&&!au.pchk))return wrap(`<h1>Gestión interna</h1><p class="mu" role="status">Comprobando acceso…</p>`);
+ if(au.user)return wrap(`<h1>Sin acceso</h1><p class="mu">La cuenta <b>${esc(au.user.email)}</b> no es una cuenta del equipo de KomaDeck.</p><div class="acts"><button type="button" class="btn k" data-act="tout">Cerrar sesión y entrar con otra cuenta</button></div>`);
+ return wrap(`<h1>Gestión interna</h1><p class="mu">Acceso solo para el equipo de KomaDeck.</p>${au.terr?`<p class="err" role="alert">${esc(au.terr)}</p>`:''}<form id="tin" class="acf" novalidate><label>Email<input name="e" type="email" required autocomplete="username"></label>${pwField('p','Contraseña','current-password')}<div class="acts"><button class="btn k lg" type="submit"${au.busy?' disabled':''}>${au.busy?'Entrando…':'Entrar'}</button></div></form>`)}
+async function teamLogin(f){const e=String(f.elements.e.value||'').trim().toLowerCase(),p=f.elements.p.value;
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))return acFail(f,'e','Revisa el email: parece incompleto.');if(!p)return acFail(f,'p','Escribe tu contraseña.');
+ au.busy=true;au.terr=null;go(true);
+ try{const {error}=await sb.auth.signInWithPassword({email:e,password:p});if(error)throw error;await loadProf();au.pchk=true;
+  if(!isTeam()){await sb.auth.signOut();au.terr='Esa cuenta no tiene acceso a la gestión interna.'}}
+ catch(x){au.terr=AUERR(x)}finally{au.busy=false;go(true)}}
+const topR=(e,t,x='')=>`<div class="top"><div><span class="eb">${e}</span><h1>${t}</h1></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${x}<span class="bd ok">Datos reales</span></div></div>`;
+const fdt=s=>{try{return new Date(s).toLocaleString('es-ES',{timeZone:'Europe/Madrid',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return s||'—'}};
+async function rtLoad(k,force){if(!sb||RT.load[k]||(RT[k]&&!force))return;RT.load[k]=true;RT.err[k]=null;
+ try{const q=k==='msgs'?sb.from('contact_messages').select('id,name,email,profile,message,status,notified_at,created_at').order('created_at',{ascending:false}).limit(200)
+   :sb.from('newsletter_subscribers').select('id,email,status,source,created_at,confirmed_at,unsubscribed_at').order('created_at',{ascending:false}).limit(500);
+  const {data,error}=await q;if(error)throw error;RT[k]=data||[]}
+ catch(e){RT.err[k]='No se han podido cargar los datos. '+((e&&e.message)||'')}
+ finally{RT.load[k]=false;if(location.hash==='#admin-'+(k==='msgs'?'mensajes':'newsletter'))go(true)}}
+const MST=[['abierto','Abierto'],['en curso','En curso'],['resuelto','Resuelto'],['spam','Spam']];
+function amensajes(){if(!RT.msgs){rtLoad('msgs');return topR('Mensajes de la web','Formulario de contacto')+(RT.err.msgs?`<p class="err" role="alert">${esc(RT.err.msgs)}</p>`:'<p class="mu" role="status">Cargando mensajes…</p>')}
+ const L=RT.msgs,open=L.filter(m=>m.status==='abierto').length;
+ return topR('Mensajes de la web','Formulario de <span class="gt">contacto</span>',`<button class="btn s o" data-act="rtre" data-v="msgs">Actualizar</button>`)+`<p class="mu" style="margin:-8px 0 18px;max-width:46em">Cada mensaje llega también a equipo@komadeck.art; respondiendo a ese correo contestas directamente a quien escribió. Aquí marcas en qué punto está.</p>
+<div class="card pnl"><h2>${L.length} ${L.length===1?'mensaje':'mensajes'} · ${open} ${open===1?'abierto':'abiertos'}</h2>${L.length?`<table class="stack"><thead><tr><th>Fecha</th><th>De</th><th>Perfil</th><th>Mensaje</th><th>Aviso</th><th>Estado</th></tr></thead><tbody>${L.map(m=>`<tr><td data-l="Fecha" style="white-space:nowrap">${fdt(m.created_at)}</td><td data-l="De"><b>${esc(m.name)}</b><br><a href="mailto:${esc(m.email)}">${esc(m.email)}</a></td><td data-l="Perfil">${esc(m.profile||'—')}</td><td data-l="Mensaje" style="white-space:pre-wrap;max-width:32em">${esc(m.message)}</td><td data-l="Aviso">${m.notified_at?'<span class="bd ok">Enviado</span>':'<span class="bd or">Sin enviar</span>'}</td><td data-l="Estado"><select data-mst="${m.id}" aria-label="Estado del mensaje de ${esc(m.name)}">${MST.map(([v,t])=>`<option value="${v}"${m.status===v?' selected':''}>${t}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table>`:'<p class="mu">Todavía no ha llegado ningún mensaje.</p>'}</div>`}
+const NST={pendiente:['or','Sin confirmar'],confirmado:['ok','Confirmado'],baja:['cy','De baja']};
+function anewsletter(){if(!RT.subs){rtLoad('subs');return topR('Newsletter','Suscriptores')+(RT.err.subs?`<p class="err" role="alert">${esc(RT.err.subs)}</p>`:'<p class="mu" role="status">Cargando suscriptores…</p>')}
+ const L=RT.subs,c=k=>L.filter(s=>s.status===k).length,n=c('confirmado'),f=RT.nl;
+ return topR('Newsletter','Suscriptores y <span class="gt">envíos</span>',`<button class="btn s o" data-act="rtre" data-v="subs">Actualizar</button>`)+`
+<div class="cols"><div class="card pnl"><h2>Enviar una entrada del blog</h2><p class="mu" style="margin:-4px 0 14px">Llega a los suscriptores confirmados, con un botón al blog y un enlace para darse de baja.</p>
+${f.ok?`<p class="acok" role="status">${esc(f.ok)}</p>`:''}${f.err?`<p class="err" role="alert">${esc(f.err)}</p>`:''}
+<form id="nlsend" novalidate style="display:grid;gap:14px"><label>Título<input name="t" required maxlength="140" value="${esc(f.t)}" placeholder="Título de la entrada"></label><label>Resumen<textarea name="s" rows="5" required maxlength="1200" placeholder="Dos o tres frases sobre la entrada. Deja una línea en blanco para separar párrafos.">${esc(f.s)}</textarea></label><label>Enlace a la entrada<input name="u" type="url" required value="${esc(f.u)}"></label>
+<div class="acts"><button type="submit" name="test" value="1" class="btn o"${f.busy?' disabled':''}>${ic('mail',16)} Enviarme una prueba</button>${f.sure?`<button type="submit" name="go" value="1" class="btn k"${f.busy?' disabled':''}>Sí, enviar a ${n} ${n===1?'suscriptor':'suscriptores'}</button><button type="button" class="btn s o" data-act="nlno">Cancelar</button>`:`<button type="button" class="btn k" data-act="nlsure"${f.busy||!n?' disabled':''}>Enviar a ${n} ${n===1?'suscriptor':'suscriptores'}</button>`}</div>
+<p class="cap">La prueba llega a equipo@komadeck.art.${n?'':' Todavía no hay suscriptores confirmados.'}</p></form></div>
+<div class="card pnl"><h2>Resumen</h2><dl class="acdl"><div><dt>Confirmados</dt><dd>${n}</dd></div><div><dt>Sin confirmar</dt><dd>${c('pendiente')}</dd></div><div><dt>De baja</dt><dd>${c('baja')}</dd></div></dl><p class="cap" style="margin-top:12px">Quien se apunta recibe un email para confirmar; hasta que no lo confirma no le llega nada.</p></div></div>
+<div class="card pnl" style="margin-top:20px"><h2>Suscriptores</h2>${L.length?`<table class="stack"><thead><tr><th>Email</th><th>Estado</th><th>Desde</th><th>Alta</th></tr></thead><tbody>${L.map(s=>`<tr><td data-l="Email">${esc(s.email)}</td><td data-l="Estado"><span class="bd ${NST[s.status][0]}">${NST[s.status][1]}</span></td><td data-l="Desde">${esc(s.source||'—')}</td><td data-l="Alta" style="white-space:nowrap">${fdt(s.created_at)}</td></tr>`).join('')}</tbody></table>`:'<p class="mu">Todavía no hay suscriptores.</p>'}</div>`}
+async function nlSend(f,test){const g=k=>String(f.elements[k].value||'').trim();const N=RT.nl;N.t=g('t');N.s=g('s');N.u=g('u');N.ok=null;N.err=null;
+ if(!N.t||!N.s){N.err='Escribe el título y el resumen.';N.sure=false;go(true);return}
+ if(!/^https:\/\/(www\.)?komadeck\.art\//.test(N.u)){N.err='El enlace tiene que empezar por https://komadeck.art/';N.sure=false;go(true);return}
+ N.busy=true;go(true);
+ try{const {data:{session}}=await sb.auth.getSession();if(!session)throw new Error('Tu sesión ha caducado. Vuelve a entrar.');
+  const r=await fetch(SB_URL+'/functions/v1/correos',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token,apikey:SB_KEY},body:JSON.stringify({type:'enviar',title:N.t,summary:N.s,url:N.u,test})});
+  const b=await r.json().catch(()=>({}));if(!r.ok||!b.ok)throw new Error(b.error||'No se ha podido enviar.');
+  N.ok=test?'Prueba enviada a equipo@komadeck.art.':`Enviada a ${b.enviados} ${b.enviados===1?'suscriptor':'suscriptores'}.`;if(!test){N.t='';N.s='';N.u='https://komadeck.art/#blog'}}
+ catch(e){N.err=e.message||'No se ha podido enviar.'}finally{N.busy=false;N.sure=false;go(true)}}
+function nlPage(k){const T={ok:['Suscripción confirmada','¡Ya estás en la <span class="gt">newsletter</span>!','Te avisaremos por email cada vez que publiquemos una entrada en el blog. Puedes darte de baja cuando quieras desde cualquiera de esos emails.'],
+ baja:['Baja completada','Te has dado de <span class="gt">baja</span>','No volverás a recibir la newsletter de KomaDeck. Si ha sido un error, puedes apuntarte de nuevo desde el blog.'],
+ error:['Enlace no válido','Este enlace <span class="gt">no funciona</span>','Puede que ya se haya usado o que esté incompleto. Si quieres apuntarte, hazlo de nuevo desde el blog. Si necesitas ayuda, escríbenos a hola@komadeck.art.']}[k]||null;
+ const t=T||['Newsletter','Newsletter','']; return `<section class="band"><div class="wrap acw"><span class="eb">${t[0]}</span><h1 class="h2">${t[1]}</h1><p class="mu" style="margin:14px 0 22px;font-size:18px;max-width:34em">${t[2]}</p><div class="acts"><a class="btn k" href="#blog">Ir al blog</a><a class="btn o" href="#inicio">Volver al inicio</a></div></div></section>`}
 /* ===== Gestión interna ===== */
-const AN=[['admin','Resumen','grid'],['admin-artistas','Artistas','brush'],['admin-comisiones','Comisiones','lock'],['admin-pagos','Pagos','wallet'],['admin-ferias','Ferias','store'],['admin-webs','Webs','globe'],['admin-puntos','Puntos','star'],['admin-correos','Correos','mail'],['admin-blog','Blog','msg'],['admin-soporte','Soporte','inbox']];
+const AN=[['admin','Resumen','grid'],['admin-mensajes','Mensajes web','inbox'],['admin-newsletter','Newsletter','mail'],['admin-artistas','Artistas','brush'],['admin-comisiones','Comisiones','lock'],['admin-pagos','Pagos','wallet'],['admin-ferias','Ferias','store'],['admin-webs','Webs','globe'],['admin-puntos','Puntos','star'],['admin-correos','Correos','mail'],['admin-blog','Blog','msg'],['admin-soporte','Soporte','inbox']];
 const allMs=()=>C.flatMap(c=>c.ms.map((m,i)=>({c,m,i,a:art(c.a)})));
 const av=a=>`<span class="av" style="background:linear-gradient(135deg,${a.p[0]},${a.p[1]})"></span>`;
 function counts(){const M=allMs();return{pend:A.filter(a=>a.v==='pend').length,rel:M.filter(x=>x.m.s==='aprobado').length,disp:M.filter(x=>x.m.s==='disputa').length,tk:T.filter(t=>t.s!=='resuelto').length,
@@ -724,7 +778,7 @@ function counts(){const M=allMs();return{pend:A.filter(a=>a.v==='pend').length,r
  live:C.filter(c=>cst(c)!=='Completada').length,ver:A.filter(a=>a.v==='ok').length}}
 function cst(c){if(c.ms.some(m=>m.s==='disputa'))return'En disputa';if(c.ms.every(m=>['liberado','devuelto'].includes(m.s)))return'Completada';return'En curso'}
 function admin(h){const k=counts(),badge={'admin-puntos':Object.keys(SUB).filter(id=>pinfo(id).can).length,'admin-artistas':k.pend,'admin-pagos':k.rel,'admin-soporte':k.tk,'admin-comisiones':k.disp};
- const v={admin:dash,'admin-artistas':artistas,'admin-comisiones':comisiones,'admin-pagos':pagos,'admin-ferias':ferias,'admin-webs':webs,'admin-puntos':apuntos,'admin-correos':correos,'admin-blog':ablog,'admin-soporte':soporte}[h]||dash;
+ const v={'admin-mensajes':amensajes,'admin-newsletter':anewsletter,admin:dash,'admin-artistas':artistas,'admin-comisiones':comisiones,'admin-pagos':pagos,'admin-ferias':ferias,'admin-webs':webs,'admin-puntos':apuntos,'admin-correos':correos,'admin-blog':ablog,'admin-soporte':soporte}[h]||dash;
  return `<div class="adm"><aside class="side deep"><a class="logo" href="#admin" aria-label="KomaDeck, gestión"><img src="${LG.neg}" alt="" width="144" height="40"></a>${AN.map(([r,t,i])=>`<a href="#${r}"${r===h?' aria-current="page"':''}>${ic(i,18)} ${t}${badge[r]?`<span class="cnt">${badge[r]}</span>`:''}</a>`).join('')}<a class="sp" href="#inicio">${ic('globe',18)} Ver Web</a><a href="#inicio" data-act="logout">${ic('x',18)} Cerrar Sesión</a></aside><main class="main">${v(k)}</main></div>`}
 const top=(e,t,x='')=>`<div class="top"><div><span class="eb">${e}</span><h1>${t}</h1></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${x}<span class="bd or">Datos de ejemplo</span></div></div>`;
 const kp=(v,l)=>`<div class="card kpi"><span class="v">${v}</span><span class="l">${l}</span></div>`;
@@ -934,11 +988,11 @@ function underline(){document.querySelectorAll('.h2 .gt, .hero h1 .gt, .prof h1 
  sv.innerHTML='<path pathLength="1" d="M3 8 C 40 3, 70 11, 110 6 S 180 3, 236 8 M 60 10 C 110 7, 160 9, 205 10"/>';g.appendChild(sv)})}
 /* ===== Router y eventos ===== */
 function go(keep){const h=location.hash.slice(1)||'inicio',y=scrollY;const app=$('#app');
- if(h==='equipo'||h.startsWith('admin')){location.replace('#inicio');return}
+ if(h==='equipo'||h.startsWith('admin')){if(!isTeam())app.innerHTML=teamGate();else if(h==='equipo'){location.replace('#admin');return}else app.innerHTML=admin(h)}
  else if(h.startsWith('artista'))app.innerHTML=artista(h);
  else if(h.startsWith('web-'))app.innerHTML=`<div class="live">${webPage(h.slice(4))}</div>`;
- else app.innerHTML=nav(h)+(h==='cuenta'?cuenta():h==='decks'?decks():h.startsWith('deck-')?deck(h.slice(5)):h==='precios'?precios():h==='blog'?blog():h.startsWith('blog-')?post(h.slice(5)):home())+foot();
- document.title=h.startsWith('admin')?'KomaDeck':'KomaDeck';
+ else app.innerHTML=nav(h)+(h==='cuenta'?cuenta():h==='decks'?decks():h.startsWith('deck-')?deck(h.slice(5)):h==='precios'?precios():h==='blog'?blog():h.startsWith('blog-')?post(h.slice(5)):h.startsWith('newsletter-')?nlPage(h.slice(11)):home())+foot();
+ document.title=(h==='equipo'||h.startsWith('admin'))?'KomaDeck · Gestión interna':'KomaDeck';
  scrollTo(0,keep?y:0);underline();reveal(keep);if(window.__an){window.__an.build();setTimeout(window.__an.build,1800)}}
 let io;function reveal(keep){io&&io.disconnect();const els=document.querySelectorAll('.rv');if(keep||!('IntersectionObserver' in window)){els.forEach(e=>e.classList.add('in'));return}io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.12,rootMargin:'0px 0px -40px 0px'});els.forEach(e=>io.observe(e))}
 const cur=()=>S.find(x=>x.id===st.ed)||S[0];
@@ -1038,7 +1092,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  case'msend':{const m=st.mail,r=rcpt();if(!r.length)return;let last='';r.forEach(a=>{let x={},inv='';if(m.kind==='factura'){const v=invFor(a,{no:invNo()});inv=v.no;last=v.no;x={no:v.no,mes:v.mes,importe:money(v.tot)}}if(m.to==='uno')LOG.unshift({f:today(),to:a.n,s:fill(m.s,a,x),t:'Manual',inv})});
   if(m.to!=='uno')LOG.unshift({f:today(),to:`${TOS.find(t=>t[0]===m.to)[1]} (${r.length})`,s:m.s,t:'Manual',inv:m.kind==='factura'?`${r.length} facturas`:''});
   toast(`Envío simulado a ${r.length} ${r.length===1?'artista':'artistas'}${m.kind==='factura'?' con factura':''}`);break}
- case'logout':st.auth=false;try{sessionStorage.removeItem('kd-team')}catch(x){}return;
+ case'logout':RT.msgs=null;RT.subs=null;sb&&sb.auth.signOut();return;
+ case'tout':{sb&&sb.auth.signOut().then(()=>{au.terr=null;go(true)});return}
+ case'rtre':RT[v]=null;go(true);return;
+ case'nlsure':{const f=$('#nlsend');if(f){RT.nl.t=f.elements.t.value;RT.nl.s=f.elements.s.value;RT.nl.u=f.elements.u.value}RT.nl.sure=true;RT.nl.ok=null;RT.nl.err=null;go(true);return}
+ case'nlno':RT.nl.sure=false;go(true);return;
  case'scr':b.closest('.site')?.querySelector(`[data-s="${v}"]`)?.scrollIntoView({behavior:'smooth'});return;
  case'theme':cur().th=v;break;case'layout':cur().ly=v;break;case'wdel':cur().w.splice(i,1);break;
  case'pub':{const s=cur();s.pub=!s.pub;toast(s.pub?'¡Web publicada!':'Web pasada a borrador');break}
@@ -1058,7 +1116,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&st.req){st.req=false;go(true)}if(e.key==='Enter'&&e.target.matches('.tl a')){e.target.click()}});
 document.addEventListener('input',e=>{const bf=e.target.dataset.bf;if(bf){const q=BLOG.find(x=>x.id===st.bed);if(q){q[bf]=bf==='nl'?e.target.checked:bf==='b'?e.target.value.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean):e.target.value}return}const mi=e.target.dataset.mi;if(mi){st.mail[mi]=e.target.value;$('#mpv').innerHTML=mprev();return}const tf=e.target.dataset.t;if(tf&&tf!=='cat'){const t=TPL.find(x=>x.id===st.tsel);if(t)t[tf]=e.target.value;return}if(e.target.id==='cmpr'){e.target.closest('.cmp').style.setProperty('--x',e.target.value+'%');return}if(e.target.id==='q'){st.q=e.target.value;$('#grid').innerHTML=grid()}if(e.target.id==='aq'){st.aq=e.target.value;$('#arows').innerHTML=arows()}if(e.target.id==='dr')st.dr[st.tk]=e.target.value;
  const f=e.target.dataset.f;if(['nm','tg','wt','wd'].includes(f)){const s=cur(),i=+e.target.dataset.i;if(f==='nm')s.nm=e.target.value;if(f==='tg')s.tg=e.target.value;if(f==='wt')s.w[i].t=e.target.value;if(f==='wd')s.w[i].d=e.target.value;$('#pv').innerHTML=site(s)}});
-document.addEventListener('change',e=>{const f=e.target.dataset.f;if(e.target.dataset.supfile!==undefined){const fl=e.target.files[0],n=$('#supf-n');if(n)n.textContent=fl?`Adjunto: ${fl.name}`:'Adjuntar captura o PDF';return}
+document.addEventListener('change',e=>{const f=e.target.dataset.f;if(e.target.dataset.mst){const id=e.target.dataset.mst,v=e.target.value,m=(RT.msgs||[]).find(x=>x.id===id);sb.from('contact_messages').update({status:v}).eq('id',id).then(({error})=>{if(error){toast('No se ha podido guardar');go(true);return}if(m)m.status=v;toast('Estado guardado');go(true)});return}if(e.target.dataset.supfile!==undefined){const fl=e.target.files[0],n=$('#supf-n');if(n)n.textContent=fl?`Adjunto: ${fl.name}`:'Adjuntar captura o PDF';return}
  const pid=e.target.dataset.plan;if(pid){const a=art(pid),v=e.target.value,was=planOf(a);a.f=v==='fun'?1:0;a.vip=v==='vip'?1:0;
   toast(v==='fun'?`${a.n} es Artista Fundador: 0% durante 6 meses`:v==='vip'?`${a.n} pasa a VIP: 0 €/mes y 5% por venta`:was==='fun'?`${a.n} deja de ser Fundador: pasa a tarifa normal`:`${a.n} vuelve a la tarifa normal`);go(true);return}
  const mm=e.target.dataset.m;if(mm){st.mail[mm]=e.target.value;if(mm==='tpl'){const t=TPL.find(x=>x.id===e.target.value);st.mail.s=t?t.s:'';st.mail.b=t?t.b:'';if(t&&t.cat==='Facturación')st.mail.kind='factura'}go(true);return}
@@ -1070,7 +1128,7 @@ document.addEventListener('change',e=>{const f=e.target.dataset.f;if(e.target.da
  if(f==='wp'){cur().w[+e.target.dataset.i].p=e.target.checked;go(true);return}
  if(e.target.id==='up'){const s=cur(),fs=[...e.target.files];Promise.all(fs.map(x=>load(x).then(img=>({t:x.name.replace(/\.[^.]+$/,''),d:'',img,p:true})).catch(()=>null))).then(ws=>{const ok=ws.filter(Boolean);s.w.push(...ok);toast(ok.length?`${ok.length} ${ok.length===1?'trabajo subido':'trabajos subidos'} con marca de agua`:'No se pudo leer la imagen');go(true)});return}
 if(e.target.dataset.chg==='tst'){T.find(x=>x.id===st.tk).s=e.target.value;toast('Estado actualizado');go(true)}});
-document.addEventListener('submit',e=>{e.preventDefault();if(['acup','acin','acreset','acnew','acprof'].includes(e.target.id)){if(!au.busy)acSubmit(e.target);return}if(e.target.id==='nl'){const f=e.target,em=String(f.elements.e.value||'').trim().toLowerCase();
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='tin'){if(!au.busy)teamLogin(e.target);return}if(e.target.id==='nlsend'){if(!RT.nl.busy)nlSend(e.target,!(e.submitter&&e.submitter.name==='go'));return}if(['acup','acin','acreset','acnew','acprof'].includes(e.target.id)){if(!au.busy)acSubmit(e.target);return}if(e.target.id==='nl'){const f=e.target,em=String(f.elements.e.value||'').trim().toLowerCase();
   if(f.elements.web.value){st.nl=em||'tu email';go(true);return}
   const bad=!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)?['e','Revisa el email: parece incompleto.']:!f.elements.ok.checked?['ok','Marca la casilla para poder enviarte la newsletter.']:null;
   f.querySelectorAll('[aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));
@@ -1079,7 +1137,7 @@ document.addEventListener('submit',e=>{e.preventDefault();if(['acup','acin','acr
   const btn=f.querySelector('button[type=submit]');if(btn.disabled)return;btn.disabled=true;
   sb.from('newsletter_subscribers').insert({email:em,consent_text:'Quiero recibir la newsletter de KomaDeck y acepto la política de privacidad.',source:f.dataset.where||'blog'}).then(({error})=>{
    if(error&&error.code!=='23505'){btn.disabled=false;acFail(f,null,'No hemos podido apuntarte. Inténtalo de nuevo.');return}
-   st.nl=em;toast('¡Apuntado a la newsletter!');go(true)});return}if(e.target.id==='ct'){const f=e.target,g=k=>String(f.elements[k].value||'').trim(),n=g('n'),em=g('e'),r=g('r'),m=g('m');
+   st.nl=em;toast('Revisa tu email para confirmar');go(true)});return}if(e.target.id==='ct'){const f=e.target,g=k=>String(f.elements[k].value||'').trim(),n=g('n'),em=g('e'),r=g('r'),m=g('m');
   if(g('web')){st.ct={n:n||'gracias',e:em};go(true);return}/* trampa para bots: se descarta en silencio */
   const bad=!n?['n','Escribe tu nombre.']:!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)?['e','Revisa el email: parece incompleto.']:!r?['r','Elige quién eres.']:m.length<10?['m','Cuéntanos un poco más (al menos 10 caracteres).']:!f.elements.ok.checked?['ok','Acepta la política de privacidad para poder responderte.']:null;
   f.querySelectorAll('[aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));
