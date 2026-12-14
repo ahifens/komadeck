@@ -1,58 +1,52 @@
-# KomaDeck — Landing
+# KomaDeck
 
-React 18 + Vite + Tailwind CSS 3 + Framer Motion + Lucide Icons.
+App para encargar ilustración, animación, cómic y artesanía a artistas verificados, con pago por hitos, obra protegida con marca de agua y herramientas para vender en ferias y mercados.
 
-## Arrancar
+Este repositorio reúne el prototipo navegable, el esquema de base de datos de Supabase y el código de cobros con Stripe. La versión de producción en Next.js todavía no está construida (ver `docs/guia-supabase-vercel.md`).
 
-```bash
-npm install
-npm run dev      # http://localhost:5173
-npm run build    # build de producción en /dist
-```
+## Qué hay en cada carpeta
 
-## Estructura
+| Carpeta | Qué es | Estado |
+| --- | --- | --- |
+| `web/` | Web pública del prototipo, sin gestión interna. Es lo que se publica en Render o Netlify. | Prototipo con datos de ejemplo, `noindex` |
+| `prototipo/` | Prototipo completo: web pública, Área de Artista y gestión interna. | Prototipo |
+| `gestion-interna/` | Solo la gestión interna (artistas y planes, comisiones, pagos, ferias, webs, puntos, correos, blog, soporte). | Prototipo |
+| `supabase/migrations/` | Tablas, reglas de acceso (RLS), cuentas, almacenamiento de imágenes y tablas de pagos. | Aplicadas en el proyecto `komadeck-pruebas` |
+| `pagos/` | Rutas de Next.js para el cobro por hitos con Stripe Connect y la lógica del reparto 93/7. | Probado sin Stripe (tipos y 13 pruebas) |
+| `docs/` | Guía de Supabase y Vercel, auditoría SEO/GEO y auditoría legal. | Documentación |
 
-```
-src/
-├─ App.jsx                    # Composición de la página
-├─ main.jsx / index.css       # Entrada + capas Tailwind (botones, badges, deck-card, marca de agua)
-├─ data/content.js            # Todos los textos y datos de ejemplo (artistas, chat, testimonios…)
-└─ components/
-   ├─ Logo.jsx                # Isotipo K + wordmark
-   ├─ ui.jsx                  # Badge, Avatar, WatermarkOverlay, ProtectedTag, SectionHeader
-   ├─ ArtPreview.jsx          # Arte SVG generativo (sustituir por <img> con obras reales)
-   ├─ Navbar.jsx              # Nav sticky, buscador con filtro de categoría, menú móvil
-   ├─ Hero.jsx                # Título, CTAs, deck flotante con parallax, marquee de stats
-   ├─ DeckExplorer.jsx        # Filtros tipo píldora + grid animado
-   ├─ ArtistCard.jsx          # Tarjeta "Deck" de artista/estudio
-   ├─ WatermarkShowcase.jsx   # Slider Antes/Después + estilos de marca de agua
-   ├─ CommissionFlow.jsx      # Stepper de 5 pasos + chat simulado + línea de tiempo
-   ├─ Testimonials.jsx        # Testimonios + bloque de estudios
-   └─ Footer.jsx              # Newsletter, enlaces, redes, estado de la plataforma
-```
+## Prototipo
 
-## Paleta (tailwind.config.js → `koma.*`)
+Son archivos HTML únicos, sin compilación: se abren directamente en el navegador.
 
-| Token | Hex | Uso |
-|---|---|---|
-| `koma-pink` | #FF2E93 | Acento principal |
-| `koma-orange` | #FF6B00 | Acento / gradiente |
-| `koma-cyan` | #00E5FF | Acento frío |
-| `koma-ink` | #140E2E | Texto, bordes, fondos oscuros |
-| `koma-black` | #0B081A | Footer |
-| `koma-off` | #F8F9FA | Fondo claro |
-| `koma-line` | #EFEFFA | Bordes y superficies sutiles |
+- **Datos:** todos son de ejemplo y se pierden al recargar. Ningún formulario envía datos.
+- **Gestión interna:** el código de acceso de demostración está en el propio archivo. **No es seguridad real**: en producción el acceso se comprobará en el servidor con el rol `team` de Supabase.
+- **Sugerencia de respuestas en Soporte y descarga del QR:** solo funcionan dentro de Claude. Fuera de Claude, el QR se descarga con el navegador.
 
-Gradientes: `bg-koma-hot` (rosa→naranja), `bg-koma-full` (rosa→naranja→cyan), `bg-koma-cool`.
-Sombras "deck": `shadow-deck`, `shadow-deck-sm`, `shadow-deck-pink`.
+## Despliegue de la web de demostración
 
-## Desplegar en Render
+`render.yaml` publica la carpeta `web/` como sitio estático, sin compilación. También se puede arrastrar `web/index.html` a Netlify Drop.
 
-Render despliega desde un repositorio Git (GitHub, GitLab o Bitbucket).
+## Supabase
 
-1. Sube esta carpeta a un repositorio nuevo (sin `node_modules` ni `dist`; ya están en `.gitignore`).
-2. En Render: **New → Blueprint** y elige el repo. Render lee `render.yaml` y crea el sitio estático solo.
-   - O bien **New → Static Site** a mano con:
-     - Build Command: `npm install && npm run build`
-     - Publish Directory: `dist`
-3. Cada `git push` a la rama principal vuelve a desplegar.
+Las migraciones están en `supabase/migrations/`, en orden. Ya están aplicadas en el proyecto de pruebas.
+
+- **Proyecto nuevo:** se aplican con la CLI de Supabase (`supabase db push`) o pegándolas en el SQL Editor en ese orden.
+- **Pendiente:** un ajuste de seguridad. Hay que mover `is_team` e `is_public_artist` a un esquema privado y separar las reglas de `milestones`. Se aplicará cuando se apruebe.
+
+## Pagos
+
+Ver `pagos/README.md`. Reglas que aplica:
+
+- El vendedor recibe el 93 % exacto del total; la plataforma retiene el 7 % y paga de ahí la pasarela.
+- Pedido mínimo de 12,00 €.
+- Alerta si el margen baja del 1,5 % del total.
+- IVA incluido en el 7 %.
+
+PayPal está pendiente.
+
+## Pendiente antes de lanzar
+
+- Web de producción en Next.js con URLs reales, metadatos y datos estructurados (ver `docs/auditoria-seo-geo.md`).
+- Páginas legales y adaptación de formularios (ver `docs/auditoria-legal.md`).
+- Envío real de correos con Resend desde un dominio propio verificado.
