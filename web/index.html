@@ -652,6 +652,7 @@ const AUERR=e=>{const m=(e&&(e.message||e.error_description||e.msg))||'';const c
  if(/rate limit/i.test(m)||c==='over_email_send_rate_limit')return 'Hemos enviado demasiados emails en poco tiempo. Prueba de nuevo dentro de un rato.';
  if(/password/i.test(m)&&/(least|short|weak)/i.test(m))return 'La contraseña es demasiado débil: usa al menos 8 caracteres, mezclando letras y números.';
  if(/signups? not allowed|signup.*disabled/i.test(m))return 'El registro está cerrado en este momento.';
+ if(/sending (confirmation|recovery|magic link)? ?e?mail|error sending/i.test(m))return 'No hemos podido enviarte el email. Inténtalo de nuevo en unos minutos o escríbenos a soporte@komadeck.art.';
  if(/failed to fetch|network/i.test(m))return 'No hemos podido conectar. Revisa tu conexión e inténtalo de nuevo.';
  return 'Algo ha fallado: '+(m||'inténtalo de nuevo.')};
 const authBack=()=>location.origin+location.pathname;
