@@ -25,7 +25,7 @@ Son archivos HTML únicos, sin compilación: se abren directamente en el navegad
 
 ## Despliegue de la web de demostración
 
-Se publica en Netlify: `netlify.toml` sirve la carpeta `web/` como sitio estático, sin compilación, y marca la web como `noindex` mientras sea una demo. Para publicar otra versión basta con subir los cambios a `main`.
+Dominio: **komadeck.art** (proyecto de Netlify `komadeck`, también en https://komadeck.netlify.app). Se publica en Netlify: `netlify.toml` sirve la carpeta `web/` como sitio estático, sin compilación, y marca la web como `noindex` mientras sea una demo. Para publicar otra versión basta con subir los cambios a `main`.
 
 ## Supabase
 

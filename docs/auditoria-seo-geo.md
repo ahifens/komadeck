@@ -31,7 +31,7 @@ Auditoría de la web de demostración (`web/index.html`). Todavía no se ha camb
 
 ## Datos pendientes de confirmar
 
-1. Dominio definitivo.
+1. ~~Dominio definitivo~~ → **komadeck.art**.
 2. Si se construye ya la web pública en Next.js.
 3. Datos de la empresa: razón social, CIF, dirección o solo online, año, equipo y redes.
 4. Precios publicables: 7 %, Fundador y VIP, tarifa de artistas.
