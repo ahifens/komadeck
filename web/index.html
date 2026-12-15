@@ -673,7 +673,7 @@ const AUERR=e=>{const m=(e&&(e.message||e.error_description||e.msg))||'';const c
  if(/failed to fetch|network/i.test(m))return 'No hemos podido conectar. Revisa tu conexión e inténtalo de nuevo.';
  return 'Algo ha fallado: '+(m||'inténtalo de nuevo.')};
 const authBack=()=>location.origin+location.pathname;
-async function loadProf(){if(!sb||!au.user){au.prof=null;au.pchk=false;return}const {data}=await sb.from('profiles').select('username,display_name,role,bio,verified,founder,created_at').eq('id',au.user.id).maybeSingle();au.prof=data||null;au.pchk=true;MS.list=null;PAY.st=null;MP.L=null;OB.works=null;OB.site=null;OB.share=null}
+async function loadProf(){if(!sb||!au.user){au.prof=null;au.pchk=false;return}const {data}=await sb.from('profiles').select('username,display_name,role,bio,verified,founder,created_at').eq('id',au.user.id).maybeSingle();au.prof=data||null;au.teamOK=false;if(data&&data.role==='team'){const r=await sb.rpc('soy_equipo');au.teamOK=r.data===true}au.pchk=true;MS.list=null;PAY.st=null;MP.L=null;OB.works=null;OB.site=null;OB.share=null}
 if(sb){
  const hash0=location.hash;
  if(/error_description=/.test(hash0)){const p=new URLSearchParams(hash0.slice(1));au.err=/expired|invalid/i.test(p.get('error_code')||p.get('error_description')||'')?'El enlace ha caducado o ya se usó. Pide uno nuevo.':'No se pudo completar: '+(p.get('error_description')||'').replace(/\+/g,' ');au.tab='in';history.replaceState(null,'',location.pathname+'#cuenta')}
@@ -734,7 +734,7 @@ async function acSubmit(f){const g=k=>String((f.elements[k]&&f.elements[k].value
 
 /* ===== Gestión interna con datos reales: Resumen, Artistas, Soporte, Correos y Blog ===== */
 const RQ={
- arts:()=>Promise.all([sb.from('profiles').select('id,username,display_name,role,verified,plan,suspended,payouts_enabled,stripe_account_id,created_at').order('created_at',{ascending:false}).limit(1000),sb.rpc('team_accounts')]).then(([p,a])=>{if(p.error)throw p.error;const em={};(a.data||[]).forEach(x=>em[x.id]=x);return (p.data||[]).map(x=>({...x,email:(em[x.id]||{}).email||'',last:(em[x.id]||{}).last_sign_in_at||null}))}),
+ arts:()=>Promise.all([sb.rpc('team_profiles'),sb.rpc('team_accounts')]).then(([p,a])=>{if(p.error)throw p.error;const em={};(a.data||[]).forEach(x=>em[x.id]=x);return (p.data||[]).map(x=>({...x,email:(em[x.id]||{}).email||'',last:(em[x.id]||{}).last_sign_in_at||null}))}),
  tks:()=>sb.from('support_tickets').select('id,number,author,category,subject,message,status,reply,replied_at,created_at,profiles!support_tickets_author_fkey(display_name,username,role)').order('created_at',{ascending:false}).limit(300).then(r=>{if(r.error)throw r.error;return r.data||[]}),
  log:()=>sb.from('email_log').select('id,to_email,subject,kind,status,reviewed,created_at').order('created_at',{ascending:false}).limit(300).then(r=>{if(r.error)throw r.error;return r.data||[]}),
  posts:()=>sb.from('blog_posts').select('*').order('created_at',{ascending:false}).then(r=>{if(r.error)throw r.error;return r.data||[]}),
@@ -1052,7 +1052,7 @@ function payBox(){if(!PAY.st){payStatus();return '<div class="pyb"><h3>Cobros</h
  return `<div class="pyb"><h3>Cobros ${PAY.test?'<span class="bd cy">Modo de pruebas</span>':''}</h3><p><span class="bd ${T[0]}">${T[1]}</span></p><p class="mu">${esc(T[2])}</p>${PAY.test&&PAY.st!=='activa'&&T[3]?'<p class="cap">Modo de pruebas: no se mueve dinero real. En Stripe puedes usar datos de ejemplo.</p>':''}${PAY.err&&PAY.st!=='error'?`<p class="err" role="alert">${esc(PAY.err)}</p>`:''}${T[3]?`<div class="acts"><button type="button" class="btn k" data-act="payon"${PAY.busy?' disabled':''}>${PAY.busy?'Abriendo Stripe…':T[3]}</button></div>`:''}</div>`}
 /* ===== Acceso del equipo (cuentas reales con rol «team») ===== */
 const RT={msgs:null,subs:null,load:{},err:{},nl:{t:'',s:'',u:'https://komadeck.art/academia',busy:false,ok:null,err:null,sure:false}};
-const isTeam=()=>!!(au.user&&au.prof&&au.prof.role==='team');
+const isTeam=()=>!!(au.user&&au.prof&&au.teamOK===true);
 function teamGate(){const wrap=x=>`<div class="tgw deep"><div class="tgc card"><a class="logo" href="#inicio" aria-label="KomaDeck, volver a la web"><img src="${LG.neg}" alt="KomaDeck" width="144" height="40"></a>${x}<a class="tgb" href="#inicio">← Volver a la web</a></div></div>`;
  if(!sb)return wrap(`<h1>Gestión interna</h1><p class="err" role="alert">No se ha podido cargar el sistema de cuentas. Recarga la página.</p>`);
  if(!au.ready||(au.user&&!au.prof&&!au.pchk))return wrap(`<h1>Gestión interna</h1><p class="mu" role="status">Comprobando acceso…</p>`);
