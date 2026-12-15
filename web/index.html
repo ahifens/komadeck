@@ -108,6 +108,10 @@ label{font-weight:600;font-size:14px;display:grid;gap:6px}
 .padj{display:grid;grid-template-columns:1fr 2fr auto;gap:12px;align-items:end}@media(max-width:700px){.padj{grid-template-columns:1fr}}
 .phl{list-style:none;margin:0;padding:0;display:grid;gap:6px}.phl li{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--bg)}.phl b{color:var(--st,#047857)}.phl b.neg{color:var(--pt)}
 .pbar{height:10px;border-radius:99px;background:var(--bd);overflow:hidden}.pbar span{display:block;height:100%;background:var(--grad)}.mph summary{cursor:pointer;font-weight:600;margin-top:8px}.mph .phl{margin-top:8px}
+.obb{margin-top:20px}.obc{display:grid;grid-template-columns:1fr 1fr;gap:24px}@media(max-width:760px){.obc{grid-template-columns:1fr}}.obf{display:grid;gap:12px;align-content:start}.obf h3,.obb h3{margin:0;font-size:17px}
+.obg{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}.obi{display:grid;gap:6px;align-content:start}.obi img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;background:var(--bg)}.obi .bd{justify-self:start}.obi .acts{gap:6px}
+.shm{width:min(720px,100%)}.shp{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:end}.shp figure{margin:0;display:grid;gap:4px}.shp img{width:100%;border-radius:12px}.shp figure:last-child img{height:260px;width:auto}@media(max-width:600px){.shp{grid-template-columns:1fr 1fr}.shp figure:last-child img{height:auto;width:100%}}
+.rwg{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px}.rwg figure{margin:0;display:grid;gap:8px}.rwg img{width:100%;border-radius:16px;background:var(--bg)}.rwg figcaption{display:grid;gap:2px}
 .pyb{display:grid;gap:8px}.pyb h3{margin:0;font-size:18px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pyb p{margin:0}
 .tgw{min-height:100vh;display:grid;place-items:center;padding:24px}.tgc{width:min(420px,100%);display:grid;gap:16px;padding:32px}.tgc h1{margin:4px 0 0;font-size:28px}.tgc .acf{display:grid;gap:14px;padding:0;border:0;background:none;box-shadow:none}.tgb{font-size:14px;color:var(--mu)}
 
@@ -512,7 +516,7 @@ ${f?`<div class="ft">${fig(s,f)}</div>`:''}
 <section class="ssec" data-s="Encargos"><span class="eb">Encargos</span><h2>Lo que puedo hacer por ti</h2><div class="svc2">${a.sv.map(x=>`<div><b>${esc(x)}</b><span class="price">Desde [PRECIO]</span></div>`).join('')}</div></section>
 <section class="ssec" data-s="Contacto"><span class="eb">Contacto</span><h2>¿Tienes una idea?</h2><p style="color:var(--sm);margin-bottom:20px">Pide tu comisión en KomaDeck. Pagas por hitos y el dinero queda retenido hasta que apruebas cada entrega.</p>${a.open?`<a class="btn g lg" href="#deck-${a.id}">Pedir Comisión</a>`:`<span class="bd">Comisiones cerradas por ahora</span>`}</section>
 <footer class="sf"><span>© ${esc(s.nm)} · Obra protegida con marca de agua</span><span>Web creada con KomaDeck</span></footer></div></div>`}
-function webPage(id){const s=S.find(x=>x.id===id);const ok=s&&s.pub&&art(s.a).v==='ok';
+function webPage(id){const s=S.find(x=>x.id===id);if(!s&&sb)return `<div class="rib"><span>komadeck.art/#web-${esc(id)}</span><a href="#inicio">← Volver a KomaDeck</a></div>${realWeb(id)}`;const ok=s&&s.pub&&art(s.a).v==='ok';
  return `<div class="rib"><span>Prototipo · ${ok?`komadeck.art/#web-${esc(s.id)}`:'Web no disponible'}</span><a href="#decks">← Volver a KomaDeck</a></div>${ok?site(s):`<section class="band"><div class="wrap"><h1 class="h2">Esta web no está publicada</h1><p style="margin-top:20px"><a class="btn k" href="#decks">Ver Decks</a></p></div></section>`}`}
 function mkSite(aid){const a=art(aid);if(S.some(x=>x.a===aid))return;S.push({id:a.id,a:a.id,nm:a.n,tg:a.bio,th:'noche',ly:'portada',pub:false,w:[0,1,2].map(k=>({t:`Trabajo ${k+1}`,d:'',k,p:true}))});st.ed=a.id;toast(`Web de ${a.n} creada desde la plantilla (borrador)`)}
 /* ===== QR de la web del artista ===== */
@@ -529,9 +533,9 @@ const qrBox=s=>`<div class="qrc"><div class="qri" id="qr-${s.id}">${qrImg(s)}</d
 <div class="acts"><button type="button" class="btn s k" data-act="qrpng" data-id="${s.id}">${ic('dl',16)} Descargar PNG</button><button type="button" class="btn s o" data-act="qrsvg" data-id="${s.id}">${ic('dl',16)} Descargar SVG</button></div>
 ${/\[DOMINIO\]/.test(qrU(s))?'<p class="cap">En la versión real el QR llevará el dominio definitivo de KomaDeck.</p>':''}</div></div>`;
 let DLP=null;const dlP=()=>DLP||(DLP=(window.claude&&window.claude.use?window.claude.use('downloads'):Promise.resolve(null)).catch(()=>null));dlP();
-async function saveFile(name,blob){const d=await dlP();
- if(d){try{await d.save({filename:name,data:blob});toast('Código QR descargado')}catch(e){toast(e&&e.code==='declined'?'Descarga cancelada':e&&e.code==='rate_limited'?'Espera un momento y vuelve a probar':'No se pudo descargar aquí')}return}
- const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Código QR descargado')}
+async function saveFile(name,blob,msg='Código QR descargado'){const d=await dlP();
+ if(d){try{await d.save({filename:name,data:blob});toast(msg)}catch(e){toast(e&&e.code==='declined'?'Descarga cancelada':e&&e.code==='rate_limited'?'Espera un momento y vuelve a probar':'No se pudo descargar aquí')}return}
+ const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast(msg)}
 function edGrid(s,ctx){const a=art(s.a),np=s.w.filter(w=>w.p).length;st.ed=s.id;
  return `<div class="ed"><form class="card edp" onsubmit="return false">
 <label>Nombre de la web<input data-f="nm" value="${esc(s.nm)}" maxlength="40"></label>
@@ -668,7 +672,7 @@ const AUERR=e=>{const m=(e&&(e.message||e.error_description||e.msg))||'';const c
  if(/failed to fetch|network/i.test(m))return 'No hemos podido conectar. Revisa tu conexión e inténtalo de nuevo.';
  return 'Algo ha fallado: '+(m||'inténtalo de nuevo.')};
 const authBack=()=>location.origin+location.pathname;
-async function loadProf(){if(!sb||!au.user){au.prof=null;au.pchk=false;return}const {data}=await sb.from('profiles').select('username,display_name,role,bio,verified,founder,created_at').eq('id',au.user.id).maybeSingle();au.prof=data||null;au.pchk=true;MS.list=null;PAY.st=null;MP.L=null}
+async function loadProf(){if(!sb||!au.user){au.prof=null;au.pchk=false;return}const {data}=await sb.from('profiles').select('username,display_name,role,bio,verified,founder,created_at').eq('id',au.user.id).maybeSingle();au.prof=data||null;au.pchk=true;MS.list=null;PAY.st=null;MP.L=null;OB.works=null;OB.site=null;OB.share=null}
 if(sb){
  const hash0=location.hash;
  if(/error_description=/.test(hash0)){const p=new URLSearchParams(hash0.slice(1));au.err=/expired|invalid/i.test(p.get('error_code')||p.get('error_description')||'')?'El enlace ha caducado o ya se usó. Pide uno nuevo.':'No se pudo completar: '+(p.get('error_description')||'').replace(/\+/g,' ');au.tab='in';history.replaceState(null,'',location.pathname+'#cuenta')}
@@ -693,7 +697,7 @@ function cuenta(){const st2=au;
 <form id="acprof" novalidate style="display:grid;gap:14px;margin-top:18px"><label>Nombre visible<input name="n" required maxlength="60" value="${esc(p.display_name||'')}"></label>${artist?`<label>Sobre ti <span class="cap">(opcional)</span><textarea name="b" rows="3" maxlength="400">${esc(p.bio||'')}</textarea></label>`:''}<div class="acts"><button class="btn k" type="submit"${st2.busy?' disabled':''}>Guardar cambios</button></div></form></div>
 <div class="card acf"><h2>${artist?'Tu espacio de artista':'Tus encargos'}</h2><p class="mu">${artist?(p.verified?'Tu perfil ya está verificado.':'Revisaremos tu perfil para verificar que tu arte es tuyo y está hecho a mano. Te avisaremos por email.')+' La gestión de tu web, tus encargos y tus cobros llegará muy pronto a tu cuenta; mientras tanto puedes ver cómo funcionará en la demostración.':'Muy pronto podrás pedir comisiones y seguir tus encargos desde aquí. Mientras tanto, explora los decks de los artistas.'}</p>
 <div class="acts" style="margin-top:14px">${artist?'<a class="btn o" href="#artista">Ver la demostración del Área de Artista</a>':'<a class="btn o" href="#decks">Explorar Decks</a>'}</div>
-${artist?'<hr class="achr">'+mpBox()+'<hr class="achr">'+payBox():''}<hr class="achr"><button type="button" class="btn o" data-act="aclogout">Cerrar sesión</button><p class="cap" style="margin-top:14px">¿Quieres borrar tu cuenta o tus datos? Escríbenos a <a href="mailto:privacidad@komadeck.art">privacidad@komadeck.art</a> desde el email de tu cuenta.</p></div></div>${p.role!=='team'?msBox():''}</div></section>`}
+${artist?'<hr class="achr">'+mpBox()+'<hr class="achr">'+payBox():''}<hr class="achr"><button type="button" class="btn o" data-act="aclogout">Cerrar sesión</button><p class="cap" style="margin-top:14px">¿Quieres borrar tu cuenta o tus datos? Escríbenos a <a href="mailto:privacidad@komadeck.art">privacidad@komadeck.art</a> desde el email de tu cuenta.</p></div></div>${artist?obBox(p):''}${p.role!=='team'?msBox():''}</div></section>`}
  const T2=st2.tab;
  const tabs=`<div class="tb" role="tablist" aria-label="Acceso"><button class="pill" role="tab" data-act="actab" data-v="in" aria-selected="${T2==='in'}" aria-pressed="${T2==='in'}">Entrar</button><button class="pill" role="tab" data-act="actab" data-v="up" aria-selected="${T2==='up'}" aria-pressed="${T2==='up'}">Crear cuenta</button></div>`;
  let body='';
@@ -853,6 +857,87 @@ function mpBox(){if(!MP.L){mpLoad();return '<div class="pyb"><h3>Puntos KomaDeck
 ${q.pend?`<p class="cap">${q.pend===1?'Tienes 1 mes gratis canjeado: lo aplicaremos en tu próxima cuota.':'Tienes '+q.pend+' meses gratis canjeados: los aplicaremos en tus próximas cuotas.'}</p>`:''}${MP.err?`<p class="err" role="alert">${esc(MP.err)}</p>`:''}${q.can?`<div class="acts"><button type="button" class="btn k" data-act="mpred"${MP.busy?' disabled':''}>${MP.busy?'Canjeando…':'Canjear 1 mes gratis'}</button></div>`:''}`:'<p class="mu">Estamos terminando de definir el programa de puntos. Muy pronto cada mes de suscripción sumará puntos que podrás canjear por meses gratis.</p>'}
 ${MP.L.length?`<details class="mph"><summary>Ver movimientos</summary><ul class="phl">${MP.L.slice(0,20).map(x=>`<li><span class="cap">${fdt(x.created_at)}</span><span>${esc(PK[x.kind]||x.kind)}</span><b class="${x.points<0?'neg':''}">${x.points>0?'+':''}${x.points}</b></li>`).join('')}</ul></details>`:''}</div>`}
 async function mpRedeem(){MP.busy=true;MP.err=null;go(true);const {error}=await sb.rpc('redeem_free_month');MP.busy=false;if(error){MP.err=error.message||'No se ha podido canjear.';go(true);return}MP.L=null;toast('¡Mes gratis canjeado!');go(true)}
+/* ===== Mi web y mis trabajos (artista, datos reales) + kit para redes ===== */
+const OB={site:null,works:null,load:false,busy:false,err:null,ok:null,serr:null,del:null,share:null};
+const pubURL=p=>sb.storage.from('public-works').getPublicUrl(p).data.publicUrl;
+const webURL=slug=>`https://komadeck.art/#web-${slug}`;
+async function obLoad(){if(!sb||OB.load||!au.user)return;OB.load=true;try{const [s,w]=await Promise.all([sb.from('sites').select('*').eq('owner',au.user.id).maybeSingle(),sb.from('works').select('*').eq('owner',au.user.id).order('created_at',{ascending:false})]);if(w.error)throw w.error;OB.site=s.data||false;OB.works=w.data||[]}catch(e){OB.works=[];OB.site=false;OB.err='No hemos podido cargar tus trabajos.'}finally{OB.load=false;if(location.hash==='#cuenta')go(true)}}
+function obBox(p){if(!OB.works){obLoad();return '<div class="card acf obb"><h2>Mi web y mis trabajos</h2><p class="mu" role="status">Cargando…</p></div>'}
+ const s=OB.site,slugDef=(p.username||'').replace(/_/g,'-'),live=s&&s.published&&p.verified,W=OB.works;
+ return `<div class="card acf obb"><h2>Mi web y mis trabajos</h2>${OB.ok?`<p class="acok" role="status">${esc(OB.ok)}</p>`:''}${OB.err?`<p class="err" role="alert">${esc(OB.err)}</p>`:''}
+<div class="obc"><form id="obsite" novalidate class="obf"><h3>Mi web</h3>${OB.serr?`<p class="err" role="alert">${esc(OB.serr)}</p>`:''}
+<label>Dirección <span class="cap">komadeck.art/#web-…</span><input name="u" required minlength="3" maxlength="40" pattern="[a-z0-9-]{3,40}" value="${esc(s?s.slug:slugDef)}" spellcheck="false" autocapitalize="none"></label>
+<label>Nombre de la web<input name="n" required maxlength="60" value="${esc(s?s.name:(p.display_name||''))}"></label>
+<label>Frase corta <span class="cap">(opcional)</span><input name="t" maxlength="120" value="${esc(s&&s.tagline||'')}" placeholder="Ej.: Ilustración a mano y encargos personalizados"></label>
+<label class="ck"><input type="checkbox" name="pub"${s&&s.published?' checked':''}> <span>Web publicada</span></label>
+<p class="cap">${live?`Tu web está en <a href="#web-${esc(s.slug)}">${esc(webURL(s.slug).replace('https://',''))}</a>.`:!p.verified?'Se verá en público cuando verifiquemos tu perfil. Mientras tanto puedes prepararla.':s?'Tu web está en borrador: marca «Web publicada» para que se vea.':'Guárdala para crear tu web.'}</p>
+<div class="acts"><button class="btn k" type="submit"${OB.busy?' disabled':''}>Guardar mi web</button>${s?`<button type="button" class="btn s o" data-act="obqr" data-v="png">QR en PNG</button><button type="button" class="btn s o" data-act="obqr" data-v="svg">QR en SVG</button>`:''}</div></form>
+<form id="obup" novalidate class="obf"><h3>Subir un trabajo</h3><label>Imagen <span class="cap">(JPG, PNG o WebP, hasta 20 MB)</span><input name="f" type="file" accept="image/jpeg,image/png,image/webp" required></label>
+<label>Título<input name="t" required maxlength="80"></label><label>Descripción <span class="cap">(opcional)</span><textarea name="d" rows="2" maxlength="400"></textarea></label>
+<label class="ck"><input type="checkbox" name="pub" checked> <span>Mostrarlo en mi web</span></label>
+<p class="cap">En tu web y en redes se muestra con tu marca de agua. El archivo original se guarda aparte y solo lo ves tú.</p>
+<div class="acts"><button class="btn k" type="submit"${OB.busy?' disabled':''}>${OB.busy?'Subiendo…':'Subir trabajo'}</button></div></form></div>
+${W.length?`<h3 style="margin:22px 0 10px">Mis trabajos <span class="cap">${W.length}</span></h3><ul class="obg">${W.map(w=>`<li class="obi"><img src="${esc(pubURL(w.public_path))}" alt="${esc(w.title)}" loading="lazy"><b>${esc(w.title)}</b><span class="bd ${w.published?'ok':'cy'}">${w.published?'En mi web':'Oculto'}</span><div class="acts"><button type="button" class="btn s k" data-act="obshare" data-id="${w.id}">Compartir</button><button type="button" class="btn s o" data-act="obpub" data-id="${w.id}" data-v="${w.published?0:1}">${w.published?'Ocultar':'Mostrar'}</button>${OB.del===w.id?`<button type="button" class="btn s k" data-act="obdel" data-id="${w.id}">Sí, borrar</button><button type="button" class="lnk" data-act="obdelno">No</button>`:`<button type="button" class="lnk" data-act="obdelask" data-id="${w.id}">Borrar</button>`}</div></li>`).join('')}</ul>`:'<p class="mu" style="margin-top:18px">Todavía no has subido ningún trabajo.</p>'}
+${OB.share?shareModal():''}</div>`}
+
+/* Marca de agua: se dibuja en el navegador sobre una copia reducida; el original no se toca */
+async function wmBlob(file,handle){const bmp=await createImageBitmap(file,{imageOrientation:'from-image'});const k=Math.min(1,1600/Math.max(bmp.width,bmp.height)),w=Math.round(bmp.width*k),h=Math.round(bmp.height*k);
+ const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(bmp,0,0,w,h);
+ const fs=Math.max(16,Math.round(Math.max(w,h)/30)),txt=`© @${handle} · KomaDeck`;x.font=`700 ${fs}px Inter, Arial, sans-serif`;const tw=x.measureText(txt).width+fs*3,th=fs*5;
+ x.save();x.translate(w/2,h/2);x.rotate(-Math.PI/6);x.lineWidth=Math.max(1,fs/12);x.strokeStyle='rgba(20,14,46,.22)';x.fillStyle='rgba(255,255,255,.32)';x.textAlign='center';x.textBaseline='middle';
+ const R=Math.hypot(w,h);for(let yy=-R;yy<R;yy+=th)for(let xx=-R+((yy/th)%2?tw/2:0);xx<R;xx+=tw){x.strokeText(txt,xx,yy);x.fillText(txt,xx,yy)}x.restore();
+ return await new Promise(r=>c.toBlob(r,'image/jpeg',.86))}
+async function obUpload(f){const file=f.elements.f.files[0],t=String(f.elements.t.value||'').trim(),d=String(f.elements.d.value||'').trim(),pub=f.elements.pub.checked;
+ if(!file)return acFail(f,'f','Elige una imagen.');if(!/^image\/(jpeg|png|webp)$/.test(file.type))return acFail(f,'f','La imagen tiene que ser JPG, PNG o WebP.');if(file.size>20*1048576)return acFail(f,'f','La imagen pesa más de 20 MB.');if(!t)return acFail(f,'t','Escribe un título.');
+ OB.busy=true;OB.err=null;OB.ok=null;go(true);const id=crypto.randomUUID(),ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg',op=`${au.user.id}/${id}.${ext}`,pp=`${au.user.id}/${id}.jpg`;
+ try{const wb=await wmBlob(file,au.prof&&au.prof.username||'artista');
+  const a=await sb.storage.from('originals').upload(op,file,{contentType:file.type,upsert:false});if(a.error)throw a.error;
+  const b=await sb.storage.from('public-works').upload(pp,wb,{contentType:'image/jpeg',upsert:false});if(b.error){await sb.storage.from('originals').remove([op]);throw b.error}
+  const {error}=await sb.from('works').insert({id,owner:au.user.id,title:t,description:d||null,original_path:op,public_path:pp,published:pub});if(error){await sb.storage.from('originals').remove([op]);await sb.storage.from('public-works').remove([pp]);throw error}
+  OB.works=null;OB.ok='Trabajo subido. Pulsa «Compartir» para llevarlo a tus redes.'}
+ catch(e){OB.err='No hemos podido subir el trabajo. '+((e&&e.message)||'Inténtalo de nuevo.')}finally{OB.busy=false;go(true)}}
+async function obSite(f){const g=k=>String(f.elements[k].value||'').trim(),u=g('u').toLowerCase(),n=g('n');
+ if(!/^[a-z0-9-]{3,40}$/.test(u))return acFail(f,'u','La dirección debe tener de 3 a 40 caracteres: minúsculas, números o guiones.');if(!n)return acFail(f,'n','Escribe el nombre de tu web.');
+ OB.busy=true;OB.serr=null;OB.ok=null;go(true);const row={slug:u,name:n,tagline:g('t')||null,published:f.elements.pub.checked};
+ try{const q=OB.site?sb.from('sites').update(row).eq('id',OB.site.id).select().single():sb.from('sites').insert({...row,owner:au.user.id}).select().single();const {data,error}=await q;
+  if(error)throw new Error(error.code==='23505'?'Esa dirección ya la usa otro artista. Prueba con otra.':error.message);OB.site=data;OB.ok='Web guardada.';RW[u]=null}
+ catch(e){OB.serr=e.message}finally{OB.busy=false;go(true)}}
+
+/* Kit para redes: imagen cuadrada y vertical, y texto listo para pegar */
+function shCaption(w){const s=OB.site,live=s&&s.published&&au.prof&&au.prof.verified;return `${w.title}${w.description?'\n'+w.description:''}\n\n${live?`Encárgame tu ilustración en KomaDeck 👉 ${webURL(s.slug)}\n\n`:''}#ilustración #arte #hechoamano #encargos #KomaDeck`}
+function loadImg(src){return new Promise((ok,ko)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=ko;i.src=src})}
+async function shRender(w,fmt){const W=1080,H=fmt==='vt'?1920:1080,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ x.fillStyle='#140e2e';x.fillRect(0,0,W,H);const img=await loadImg(pubURL(w.public_path)),band=fmt==='vt'?300:200,pad=48,aw=W-pad*2,ah=H-band-pad*2,k=Math.min(aw/img.width,ah/img.height),iw=img.width*k,ih=img.height*k;
+ x.drawImage(img,(W-iw)/2,pad+(ah-ih)/2,iw,ih);const g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,'#ff2e93');g.addColorStop(1,'#ff6b00');x.fillStyle=g;x.fillRect(0,H-band,W,6);
+ x.fillStyle='#fff';x.font=`700 ${fmt==='vt'?52:44}px Inter, Arial, sans-serif`;x.textBaseline='top';let t=w.title;while(x.measureText(t).width>W-pad*2-260&&t.length>4)t=t.slice(0,-2);if(t!==w.title)t=t.slice(0,-1)+'…';x.fillText(t,pad,H-band+(fmt==='vt'?70:48));
+ x.fillStyle='#ff2e93';x.font=`600 ${fmt==='vt'?34:28}px Inter, Arial, sans-serif`;x.fillText(`@${au.prof&&au.prof.username||''}`,pad,H-band+(fmt==='vt'?150:112));
+ try{const lg=await loadImg(LG.neg);const lw=fmt==='vt'?260:216,lh=lw*96/346;x.drawImage(lg,W-pad-lw,H-band/2-lh/2+3,lw,lh)}catch(e){}
+ return await new Promise(r=>c.toBlob(r,'image/jpeg',.9))}
+async function shOpen(id){const w=(OB.works||[]).find(x=>x.id===id);if(!w)return;OB.share={id,text:shCaption(w),sq:null,vt:null,busy:true};go(true);
+ try{const [a,b]=await Promise.all([shRender(w,'sq'),shRender(w,'vt')]);if(!OB.share||OB.share.id!==id)return;OB.share.sq=a;OB.share.vt=b;OB.share.sqU=URL.createObjectURL(a);OB.share.vtU=URL.createObjectURL(b)}
+ catch(e){console.error('kit redes',e);if(OB.share)OB.share.err='No hemos podido preparar las imágenes.'}finally{if(OB.share)OB.share.busy=false;go(true)}}
+function shClose(){if(OB.share){OB.share.sqU&&URL.revokeObjectURL(OB.share.sqU);OB.share.vtU&&URL.revokeObjectURL(OB.share.vtU)}OB.share=null;go(true)}
+function shareModal(){const S2=OB.share,canFiles=!!(navigator.canShare&&S2.sq&&navigator.canShare({files:[new File([S2.sq],'a.jpg',{type:'image/jpeg'})]}));
+ return `<div class="ov" data-act="shbg"><div class="mod card shm" role="dialog" aria-modal="true" aria-label="Compartir en redes"><button type="button" class="btn s x" data-act="shclose" aria-label="Cerrar">${ic('x',16)}</button><h2 style="margin:0">Compartir en redes</h2>
+${S2.busy?'<p class="mu" role="status">Preparando las imágenes…</p>':S2.err?`<p class="err" role="alert">${esc(S2.err)}</p>`:`<div class="shp"><figure><img src="${S2.sqU}" alt="Imagen cuadrada para publicaciones"><figcaption class="cap">Cuadrada · publicaciones</figcaption></figure><figure><img src="${S2.vtU}" alt="Imagen vertical para historias y vídeos"><figcaption class="cap">Vertical · historias, reels y TikTok</figcaption></figure></div>`}
+<label>Texto para la publicación<textarea id="shtxt" rows="6">${esc(S2.text)}</textarea></label>
+<div class="acts">${canFiles?`<button type="button" class="btn k" data-act="shgo" data-v="sq"${S2.busy?' disabled':''}>Compartir cuadrada</button><button type="button" class="btn k" data-act="shgo" data-v="vt"${S2.busy?' disabled':''}>Compartir vertical</button>`:''}<button type="button" class="btn o" data-act="shdl" data-v="sq"${S2.busy?' disabled':''}>Descargar cuadrada</button><button type="button" class="btn o" data-act="shdl" data-v="vt"${S2.busy?' disabled':''}>Descargar vertical</button><button type="button" class="btn o" data-act="shcopy">Copiar texto</button></div>
+<p class="cap">${canFiles?'«Compartir» abre el menú de tu móvil: elige Instagram, TikTok, X, Facebook o WhatsApp. El texto se copia solo; pégalo al publicar.':'Descarga la imagen, copia el texto y súbelos a tu red social. Desde el móvil, el botón «Compartir» abre directamente Instagram, TikTok o X.'}</p></div></div>`}
+async function shCopy(){const t=(document.getElementById('shtxt')||{}).value||(OB.share&&OB.share.text)||'';try{await navigator.clipboard.writeText(t);toast('Texto copiado');return true}catch(e){toast('No se ha podido copiar: selecciónalo y cópialo a mano');return false}}
+async function shGo(v){const S2=OB.share;if(!S2||!S2[v])return;const t=(document.getElementById('shtxt')||{}).value||S2.text;await shCopy();
+ try{await navigator.share({files:[new File([S2[v]],`komadeck-${v==='vt'?'vertical':'cuadrada'}.jpg`,{type:'image/jpeg'})],text:t})}catch(e){}}
+
+/* Web pública de un artista real: #web-<dirección> */
+const RW={};
+async function rwLoad(slug){if(RW[slug]&&RW[slug].st!=='err')return;RW[slug]={st:'load'};try{const {data:s}=await sb.from('sites').select('owner,slug,name,tagline,published').eq('slug',slug).maybeSingle();if(!s){RW[slug]={st:'no'};return}
+ const [p,w]=await Promise.all([sb.from('profiles').select('username,display_name,bio,verified').eq('id',s.owner).maybeSingle(),sb.from('works').select('id,title,description,public_path').eq('owner',s.owner).eq('published',true).order('created_at',{ascending:false})]);
+ RW[slug]={st:(s.published&&p.data&&p.data.verified)?'ok':'no',s,p:p.data,w:w.data||[]}}catch(e){RW[slug]={st:'err'}}finally{if(location.hash==='#web-'+slug)go(true)}}
+function realWeb(slug){if(!sb)return '';const r=RW[slug];if(!r){rwLoad(slug);return `<section class="band"><div class="wrap"><p class="mu" role="status">Cargando…</p></div></section>`}
+ if(r.st==='load')return `<section class="band"><div class="wrap"><p class="mu" role="status">Cargando…</p></div></section>`;
+ if(r.st!=='ok')return `<section class="band"><div class="wrap"><h1 class="h2">Esta web no está publicada</h1><p style="margin-top:20px"><a class="btn k" href="#inicio">Ir a KomaDeck</a></p></div></section>`;
+ return `<section class="band rwh"><div class="wrap"><span class="eb">@${esc(r.p.username)}</span><h1 class="h2">${esc(r.s.name)}</h1>${r.s.tagline?`<p class="lead" style="margin-top:12px">${esc(r.s.tagline)}</p>`:''}${r.p.bio?`<p class="mu" style="margin-top:12px;max-width:40em">${esc(r.p.bio)}</p>`:''}<p style="margin-top:16px"><span class="bd ok">Arte humano verificado</span></p></div></section>
+<section class="band" style="padding-top:0"><div class="wrap">${r.w.length?`<ul class="rwg">${r.w.map(w=>`<li><figure><img src="${esc(pubURL(w.public_path))}" alt="${esc(w.title)}" loading="lazy"><figcaption><b>${esc(w.title)}</b>${w.description?`<span class="cap">${esc(w.description)}</span>`:''}</figcaption></figure></li>`).join('')}</ul>`:'<p class="mu">Todavía no hay trabajos publicados.</p>'}
+<div class="card pnl" style="margin-top:32px"><h2>¿Quieres un encargo de ${esc(r.p.display_name||r.s.name)}?</h2><p class="mu">Muy pronto podrás pedirlo y pagarlo por hitos desde aquí, con el dinero protegido hasta que apruebes cada entrega.</p></div></div></section>`}
 /* ===== Cobros del artista (Stripe Connect) ===== */
 const PAY={st:null,test:false,busy:false,err:null,loading:false};
 async function payCall(action){const {data:{session}}=await sb.auth.getSession();if(!session)throw new Error('Tu sesión ha caducado. Vuelve a entrar.');
@@ -1254,6 +1339,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  case'papl':pAdd(id,'free_month',0,null,'Mes gratis marcado como aplicado');return;
  case'padj':st.padj=st.padj===id?null:id;go(true);return;case'phis':st.phis=st.phis===id?null:id;go(true);return;
  case'mpred':if(!MP.busy)mpRedeem();return;
+ case'obshare':shOpen(id);return;case'shclose':shClose();return;case'shbg':if(e.target===b)shClose();return;case'shgo':shGo(v);return;case'shcopy':shCopy();return;
+ case'shdl':{const S2=OB.share;if(S2&&S2[v])saveFile(`komadeck-${v==='vt'?'vertical':'cuadrada'}.jpg`,S2[v],'Imagen descargada');return}
+ case'obqr':{const sl=OB.site&&OB.site.slug;if(!sl)return;if(v==='svg')saveFile(`qr-${sl}.svg`,new Blob([qrSVG(webURL(sl),1024)],{type:'image/svg+xml'}));else qrPNG(webURL(sl)).then(b=>saveFile(`qr-${sl}.png`,b)).catch(()=>toast('No se pudo crear el QR'));return}
+ case'obpub':sb.from('works').update({published:v==='1'}).eq('id',id).then(({error})=>{if(error){toast('No se ha podido guardar');return}const w=(OB.works||[]).find(x=>x.id===id);if(w)w.published=v==='1';toast(v==='1'?'Visible en tu web':'Oculto en tu web');go(true)});return;
+ case'obdelask':OB.del=id;go(true);return;case'obdelno':OB.del=null;go(true);return;
+ case'obdel':{const w=(OB.works||[]).find(x=>x.id===id);OB.del=null;if(!w)return;sb.from('works').delete().eq('id',id).then(async({error})=>{if(error){toast('No se ha podido borrar');return}await sb.storage.from('originals').remove([w.original_path]);await sb.storage.from('public-works').remove([w.public_path]);OB.works=OB.works.filter(x=>x.id!==id);toast('Trabajo borrado');go(true)});return}
  case'rtall':['arts','tks','msgs','subs','posts','log','pts','cfg'].forEach(x=>RT[x]=null);go(true);return;
  case'raf':st.raf=v;go(true);return;
  case'rver':rProf(id,{verified:v==='1'},v==='1'?'Artista verificado':'Verificación retirada');return;
@@ -1299,6 +1390,8 @@ if(e.target.dataset.chg==='tst'){T.find(x=>x.id===st.tk).s=e.target.value;toast(
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='rrep'){const f=e.target,r=String(f.elements.r.value||'').trim();if(r.length<2){acFail(f,'r','Escribe la respuesta.');return}if(st.rbusy)return;st.rbusy=true;go(true);fnCall('correos',{type:'responder',id:f.dataset.id,reply:r,status:f.elements.s.value}).then(()=>{RT.tks=null;toast('Respuesta enviada')}).catch(x=>toast(x.message)).finally(()=>{st.rbusy=false;go(true)});return}
  if(e.target.id==='rpost'){if(!st.rbbusy)rPostSave(e.target,e.submitter&&e.submitter.name||'save');return}
  if(e.target.id==='msf'){if(!MS.busy)msSend(e.target);return}
+ if(e.target.id==='obup'){if(!OB.busy)obUpload(e.target);return}
+ if(e.target.id==='obsite'){if(!OB.busy)obSite(e.target);return}
  if(e.target.id==='pcfg'){const f=e.target,v=k=>{const x=String(f.elements[k].value||'').trim();return x===''?null:Math.round(+x)},ppm=v('ppm'),cost=v('cost');if((ppm!=null&&!(ppm>0))||(cost!=null&&!(cost>0)))return acFail(f,ppm!=null&&!(ppm>0)?'ppm':'cost','Escribe un número entero mayor que 0, o déjalo vacío.');
   Promise.all([sb.from('settings').update({value:ppm}).eq('key','points_per_paid_month'),sb.from('settings').update({value:cost}).eq('key','points_per_free_month')]).then(r=>{if(r.some(x=>x.error)){toast('No se han podido guardar las reglas');return}RT.cfg={ppm,cost};toast('Reglas guardadas');go(true)});return}
  if(e.target.id==='padjf'){const f=e.target,pt=Math.round(+f.elements.p.value),n=String(f.elements.n.value||'').trim();if(!pt)return acFail(f,'p','Escribe los puntos (distinto de 0).');if(!n)return acFail(f,'n','Escribe el motivo del ajuste.');st.padj=null;pAdd(f.dataset.id,'adjust',pt,n,'Ajuste guardado');return}
