@@ -667,7 +667,7 @@ const AUERR=e=>{const m=(e&&(e.message||e.error_description||e.msg))||'';const c
  if(/email not confirmed/i.test(m)||c==='email_not_confirmed')return 'Todavía no has confirmado tu email. Revisa tu bandeja de entrada (y la carpeta de spam) o pide otro email de confirmación.';
  if(/already registered|already been registered/i.test(m)||c==='user_already_exists')return 'Ya existe una cuenta con ese email. Prueba a entrar o a recuperar la contraseña.';
  if(/rate limit/i.test(m)||c==='over_email_send_rate_limit')return 'Hemos enviado demasiados emails en poco tiempo. Prueba de nuevo dentro de un rato.';
- if(/password/i.test(m)&&/(least|short|weak)/i.test(m))return 'La contraseña es demasiado débil: usa al menos 8 caracteres, mezclando letras y números.';
+ if(/password/i.test(m)&&/(least|short|weak)/i.test(m))return PWMSG;
  if(/signups? not allowed|signup.*disabled/i.test(m))return 'El registro está cerrado en este momento.';
  if(/sending (confirmation|recovery|magic link)? ?e?mail|error sending/i.test(m))return 'No hemos podido enviarte el email. Inténtalo de nuevo en unos minutos o escríbenos a soporte@komadeck.art.';
  if(/failed to fetch|network/i.test(m))return 'No hemos podido conectar. Revisa tu conexión e inténtalo de nuevo.';
@@ -685,14 +685,16 @@ if(sb){
    const h=location.hash.slice(1);if(h==='admin-blog'&&au.user&&document.getElementById('rpost'))return;if(h==='cuenta'||h==='equipo'||h.startsWith('admin')||!h||h==='inicio'||ev==='SIGNED_OUT')go(true);else{const n=document.querySelector('header.nav');if(n)n.outerHTML=nav(h)}},0)});
 }
 function acctNav(){return au.user?`<a href="#cuenta" class="acct"${location.hash==='#cuenta'?' aria-current="page"':''}>${ic('users',16)} Mi cuenta</a>`:`<a href="#cuenta" class="acct"${location.hash==='#cuenta'?' aria-current="page"':''}>${ic('users',16)} Entrar</a>`}
-const pwField=(n,lab,ac)=>`<label>${lab}<span class="pw"><input name="${n}" type="password" required minlength="8" autocomplete="${ac}"><button type="button" class="pwt" data-act="pwshow" aria-label="Mostrar contraseña" aria-pressed="false">${ic('eye',18)}</button></span></label>`;
+const PWMSG='La contraseña necesita al menos 10 caracteres, con mayúscula, minúscula, número y símbolo (por ejemplo ! ? # -).';
+const pwBad=p=>p.length<10||!/[a-z]/.test(p)||!/[A-Z]/.test(p)||!/[0-9]/.test(p)||!/[^A-Za-z0-9]/.test(p);
+const pwField=(n,lab,ac)=>`<label>${lab}<span class="pw"><input name="${n}" type="password" required${ac==='new-password'?' minlength="10"':''} autocomplete="${ac}"><button type="button" class="pwt" data-act="pwshow" aria-label="Mostrar contraseña" aria-pressed="false">${ic('eye',18)}</button></span></label>`;
 const rgpd1=`<div class="rgpd"><b>Protección de datos.</b> Responsable: KomaDeck (<a href="mailto:privacidad@komadeck.art">privacidad@komadeck.art</a>). Finalidad: crear y gestionar tu cuenta. Base jurídica: el registro que nos pides. Destinatarios: Supabase, nuestro proveedor de base de datos y cuentas (servidores en la UE; empresa con sede en EE. UU.). Derechos: acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo a privacidad@komadeck.art, y reclamación ante la AEPD. La política de privacidad completa se publicará en breve.</div>`;
 function cuenta(){const st2=au;
  const head=`<span class="eb">Tu cuenta</span>`;
  if(!sb)return `<section class="band"><div class="wrap acw">${head}<h1 class="h2">Cuentas no disponibles</h1><p class="mu" style="margin-top:12px">No se ha podido cargar el sistema de cuentas. Recarga la página.</p></div></section>`;
  if(!st2.ready)return `<section class="band"><div class="wrap acw">${head}<h1 class="h2">Cargando tu cuenta…</h1></div></section>`;
  const note=(st2.msg?`<p class="acok" role="status">${esc(st2.msg)}</p>`:'')+(st2.err?`<p class="err" role="alert">${esc(st2.err)}</p>`:'');
- if(st2.recovery&&st2.user)return `<section class="band"><div class="wrap acw">${head}<h1 class="h2">Elige una contraseña nueva</h1>${note}<form id="acnew" class="card acf" novalidate>${pwField('p','Contraseña nueva (mínimo 8 caracteres)','new-password')}<div class="acts"><button class="btn k" type="submit"${st2.busy?' disabled':''}>Guardar contraseña</button></div></form></div></section>`;
+ if(st2.recovery&&st2.user)return `<section class="band"><div class="wrap acw">${head}<h1 class="h2">Elige una contraseña nueva</h1>${note}<form id="acnew" class="card acf" novalidate>${pwField('p','Contraseña nueva (mínimo 10 caracteres, con mayúscula, minúscula, número y símbolo)','new-password')}<div class="acts"><button class="btn k" type="submit"${st2.busy?' disabled':''}>Guardar contraseña</button></div></form></div></section>`;
  if(st2.user){const p=st2.prof||{},artist=p.role==='artist';
   return `<section class="band"><div class="wrap acw">${head}<h1 class="h2">Hola, <span class="gt">${esc(p.display_name||st2.user.email)}</span></h1>${note}
 <div class="acgrid"><div class="card acf"><h2>Tus datos</h2><dl class="acdl"><div><dt>Email</dt><dd>${esc(st2.user.email)}</dd></div><div><dt>Usuario</dt><dd>@${esc(p.username||'…')}</dd></div><div><dt>Tipo de cuenta</dt><dd>${p.role==='team'?'Equipo':artist?'Artista':'Cliente'}</dd></div>${artist?`<div><dt>Verificación</dt><dd>${p.verified?'<span class="bd ok">Arte humano verificado</span>':'<span class="bd or">Pendiente de revisión</span>'}</dd></div>`:''}${p.founder?'<div><dt>Plan</dt><dd><span class="bd p">Artista Fundador</span></dd></div>':''}<div><dt>Alta</dt><dd>${p.created_at?fdate(p.created_at.slice(0,10)):'—'}</dd></div></dl>
@@ -707,7 +709,7 @@ ${artist?'<hr class="achr">'+mpBox()+'<hr class="achr">'+payBox():''}<hr class="
  else if(T2==='up')body=`<form id="acup" class="card acf" novalidate>
 <div class="ct2"><label>Nombre visible<input name="n" required maxlength="60" autocomplete="name" placeholder="Como quieres que te vean"></label><label>Usuario<input name="u" required minlength="3" maxlength="30" pattern="[a-z0-9_-]{3,30}" autocomplete="username" placeholder="ej. lunaink" spellcheck="false" autocapitalize="none"></label></div>
 <label>Email<input name="e" type="email" required autocomplete="email" placeholder="tu@email.com"></label>
-${pwField('p','Contraseña (mínimo 8 caracteres)','new-password')}
+${pwField('p','Contraseña (mínimo 10 caracteres, con mayúscula, minúscula, número y símbolo)','new-password')}
 <fieldset class="acr"><legend>Quiero…</legend><label><input type="radio" name="r" value="artist"> Ofrecer mi arte (soy artista, artesano o estudio)</label><label><input type="radio" name="r" value="client"> Encargar arte (busco artista)</label></fieldset>
 <label class="ck"><input type="checkbox" name="age" required> <span>Tengo al menos 18 años.</span></label>
 ${rgpd1}
@@ -719,7 +721,7 @@ function acFail(f,name,msg){f.querySelectorAll('[aria-invalid]').forEach(x=>x.re
 async function acSubmit(f){const g=k=>String((f.elements[k]&&f.elements[k].value)||'').trim();const emailOk=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  const run=async fn=>{au.busy=true;au.err=null;au.msg=null;go(true);try{await fn()}catch(e){au.err=AUERR(e)}finally{au.busy=false;go(true)}};
  if(f.id==='acup'){const n=g('n'),u=g('u').toLowerCase(),e=g('e').toLowerCase(),p=f.elements.p.value,r=(f.querySelector('[name=r]:checked')||{}).value;
-  const bad=!n?['n','Escribe tu nombre visible.']:!/^[a-z0-9_-]{3,30}$/.test(u)?['u','El usuario debe tener de 3 a 30 caracteres: minúsculas, números, guion o guion bajo.']:!emailOk.test(e)?['e','Revisa el email: parece incompleto.']:p.length<8?['p','La contraseña debe tener al menos 8 caracteres.']:!r?['r','Elige si quieres ofrecer tu arte o encargarlo.']:!f.elements.age.checked?['age','Para crear una cuenta tienes que tener al menos 18 años.']:null;
+  const bad=!n?['n','Escribe tu nombre visible.']:!/^[a-z0-9_-]{3,30}$/.test(u)?['u','El usuario debe tener de 3 a 30 caracteres: minúsculas, números, guion o guion bajo.']:!emailOk.test(e)?['e','Revisa el email: parece incompleto.']:pwBad(p)?['p',PWMSG]:!r?['r','Elige si quieres ofrecer tu arte o encargarlo.']:!f.elements.age.checked?['age','Para crear una cuenta tienes que tener al menos 18 años.']:null;
   if(bad)return acFail(f,bad[0],bad[1]);
   await run(async()=>{const {data,error}=await sb.auth.signUp({email:e,password:p,options:{data:{username:u,display_name:n,role:r},emailRedirectTo:authBack()}});if(error)throw error;
    if(data.session){au.msg='¡Cuenta creada! Ya estás dentro.'}else{au.sent={e,k:'signup'}}})}
@@ -727,7 +729,7 @@ async function acSubmit(f){const g=k=>String((f.elements[k]&&f.elements[k].value
   await run(async()=>{const {error}=await sb.auth.signInWithPassword({email:e,password:p});if(error){au.lastEmail=e;throw error}au.msg=null})}
  else if(f.id==='acreset'){const e=g('e').toLowerCase();if(!emailOk.test(e))return acFail(f,'e','Revisa el email: parece incompleto.');
   await run(async()=>{const {error}=await sb.auth.resetPasswordForEmail(e,{redirectTo:authBack()});if(error)throw error;au.sent={e,k:'reset'}})}
- else if(f.id==='acnew'){const p=f.elements.p.value;if(p.length<8)return acFail(f,'p','La contraseña debe tener al menos 8 caracteres.');
+ else if(f.id==='acnew'){const p=f.elements.p.value;if(pwBad(p))return acFail(f,'p',PWMSG);
   await run(async()=>{const {error}=await sb.auth.updateUser({password:p});if(error)throw error;au.recovery=false;au.msg='Contraseña cambiada. Ya puedes usarla para entrar.'})}
  else if(f.id==='acprof'){const n=g('n');if(!n)return acFail(f,'n','Escribe tu nombre visible.');const upd={display_name:n};if(f.elements.b)upd.bio=g('b')||null;
   await run(async()=>{const {error}=await sb.from('profiles').update(upd).eq('id',au.user.id);if(error)throw error;await loadProf();au.msg='Cambios guardados.'})}}
