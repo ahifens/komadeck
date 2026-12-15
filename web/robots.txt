@@ -1,0 +1,4 @@
+# KomaDeck. Mientras la web esté en pruebas, las páginas llevan además «noindex».
+User-agent: *
+Allow: /
+Sitemap: https://komadeck.art/sitemap.xml
