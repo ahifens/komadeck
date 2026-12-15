@@ -58,6 +58,7 @@ label{font-weight:600;font-size:14px;display:grid;gap:6px}
 .acserp{display:grid;gap:2px;padding:12px 14px;border-radius:10px;background:light-dark(#fff,#14121f);border:1px solid var(--bd)}.acserp b{color:light-dark(#1a0dab,#8ab4f8);font-weight:500;font-size:18px}.acserp span:last-child{color:var(--mu);font-size:14px}
 [data-act=rct][aria-selected=true]{background:var(--grad);color:#fff;border-color:transparent}.rok{padding:10px 14px;border-radius:12px;background:light-dark(#e8f8f1,#0f2a22);color:var(--st);font-weight:600}
 .byas{font-size:13px;opacity:.7;letter-spacing:.02em}
+.byas a{color:inherit;text-decoration:underline;text-underline-offset:3px}.byas a:hover{opacity:1;color:var(--tx)}
 </style>
 </head>
 <body>
@@ -438,7 +439,7 @@ const card=(a,i)=>`<a class="deck card" style="--d:${i}" href="#deck-${a.id}"><s
 
 function nav(h){const L=[['decks','Explorar Decks'],['precios','Precios y FAQ'],['academia','Academia'],['artista','Área de Artista']];
  return `<header class="nav deep"><div class="wrap"><a class="logo" href="#inicio" aria-label="KomaDeck, inicio"><img src="${LG.neg}" alt="" width="144" height="40"></a><button type="button" class="ctbtn ctm" data-act="toct">${ic('mail',16)} Contacto</button><nav aria-label="Principal">${L.map(([k,t])=>`<a href="${k==='academia'?'/academia':'#'+k}"${h===k||(k==='decks'&&h.startsWith('deck-'))||(k==='academia'&&h.startsWith('academia'))?' aria-current="page"':''}>${t}</a>`).join('')}${acctNav()}<button type="button" class="ctbtn" data-act="toct">${ic('mail',16)} Contacto</button></nav></div></header>`}
-const foot=()=>`<footer class="foot deep"><div class="wrap"><a class="logo" href="#inicio"><img src="${LG.neg}" alt="KomaDeck" width="144" height="40"></a><span>¡Donde el arte se protege y los proyectos cobran vida!</span><span><a href="#precios">Precios</a> · <a href="/academia">Academia</a> · <a href="#artista">Área de Artista</a> · <button type="button" class="lnk" data-act="toct">Contacto</button></span><span class="byas">By Aured Studio</span></div><a class="tlk" href="#equipo" aria-label="Acceso del equipo" title="Acceso del equipo">${ic('lock',14)}</a></footer>`;
+const foot=()=>`<footer class="foot deep"><div class="wrap"><a class="logo" href="#inicio"><img src="${LG.neg}" alt="KomaDeck" width="144" height="40"></a><span>¡Donde el arte se protege y los proyectos cobran vida!</span><span><a href="#precios">Precios</a> · <a href="/academia">Academia</a> · <a href="#artista">Área de Artista</a> · <button type="button" class="lnk" data-act="toct">Contacto</button></span><span class="byas">By <a href="https://auredstudio.es" target="_blank" rel="noopener">Aured Studio</a></span></div><a class="tlk" href="#equipo" aria-label="Acceso del equipo" title="Acceso del equipo">${ic('lock',14)}</a></footer>`;
 
 const SPK='<svg class="spk" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.6 6.6 5.4 11.4 12 12-6.6.6-11.4 5.4-12 12-.6-6.6-5.4-11.4-12-12C6.6 11.4 11.4 6.6 12 0z" fill="currentColor"/></svg>';
 const spk=(x,y,c,d,z=22)=>SPK.replace('class="spk"',`class="spk" style="left:${x}%;top:${y}%;color:${c};animation-delay:${d}s;width:${z}px;height:${z}px"`);
