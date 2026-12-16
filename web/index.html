@@ -1116,7 +1116,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a|
  else if(/^\/?#/.test(u)&&location.pathname!=='/'){e.preventDefault();history.pushState(null,'','/'+u.replace(/^\//,''));navEv()}},true);
 /* ===== Páginas legales (textos genéricos provisionales) ===== */
 const PC=t=>`<span class="pend">[PENDIENTE DE CONFIRMAR: ${t}]</span>`;
-const TIT=`<ul><li>Titular: ${PC('nombre y apellidos o razón social')}</li><li>NIF/CIF: ${PC('NIF o CIF')}</li><li>Domicilio: ${PC('domicilio')}</li><li>Datos registrales: ${PC('datos del Registro Mercantil, solo si es una sociedad')}</li><li>Email: <a href="mailto:hola@komadeck.art">hola@komadeck.art</a></li></ul>`;
+const TIT=`<ul><li>Titular: ${PC('nombre y apellidos o razón social')}</li><li>NIF: 47772606L</li><li>Domicilio: ${PC('domicilio')}</li><li>Datos registrales: ${PC('datos del Registro Mercantil, solo si es una sociedad')}</li><li>Email: <a href="mailto:hola@komadeck.art">hola@komadeck.art</a></li></ul>`;
 const LEGAL={
 'aviso-legal':['Aviso legal','Datos del titular de komadeck.art y condiciones de uso de la web.',`
 <h2>1. Titular de la web</h2><p>En cumplimiento del artículo 10 de la Ley 34/2002, de servicios de la sociedad de la información y de comercio electrónico (LSSI-CE), te informamos de los datos del titular de este sitio web:</p>${TIT}
